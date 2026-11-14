@@ -1,0 +1,6 @@
+.env
+.venv
+.git
+.scratch
+.claude
+__pycache__

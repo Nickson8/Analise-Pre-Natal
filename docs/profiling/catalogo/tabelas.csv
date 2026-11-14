@@ -1,0 +1,1114 @@
+# sql: sql/profiling/01-catalogo-tabelas.sql
+# parâmetros: —
+tabela,tipo,familia,linhas_est,bytes,n_colunas
+TB_MIGRACAO_DADOS,tabela,outra,825,245760,10
+cep_coordinates,tabela,outra,1956,221184,4
+mv_busca_ativa_vacina_adolesc,visao_materializada,outra,233824,123707392,59
+mv_busca_ativa_vacina_adulto,visao_materializada,outra,1285750,665698304,58
+mv_busca_ativa_vacina_covid,visao_materializada,outra,39519,22986752,57
+mv_busca_ativa_vacina_crianca,visao_materializada,outra,334241,151420928,59
+mv_busca_ativa_vacina_gest_prp,visao_materializada,outra,11235,5914624,58
+mv_busca_ativa_vacina_idoso,visao_materializada,outra,376274,189325312,58
+rl_aldeia_localidade,tabela,rl (relacionamento),7877,999424,3
+rl_antecedente_ciap,tabela,rl (relacionamento),12172,2195456,3
+rl_arquivo_atendprof,tabela,rl (relacionamento),15003,2899968,6
+rl_atend_obs_responsavel,tabela,rl (relacionamento),785,303104,4
+rl_atend_proced,tabela,rl (relacionamento),2886668,1224843264,6
+rl_atend_prof_ad_tipo_inelegvl,tabela,rl (relacionamento),31,24576,2
+rl_atend_prof_conduta,tabela,rl (relacionamento),2922763,974340096,2
+rl_atend_prof_odonto_tipo_encm,tabela,rl (relacionamento),319234,51036160,2
+rl_atend_prof_odonto_tipo_frnc,tabela,rl (relacionamento),52366,6594560,2
+rl_atend_prof_pic,tabela,rl (relacionamento),0,24576,2
+rl_atend_tipo_servico,tabela,rl (relacionamento),4845711,784646144,2
+rl_ativ_col_lot_env,tabela,rl (relacionamento),6488,1056768,3
+rl_ativ_col_pratica_saude,tabela,rl (relacionamento),1941,286720,3
+rl_ativ_col_publico_alvo,tabela,rl (relacionamento),6238,827392,3
+rl_ativ_col_tema_reuniao,tabela,rl (relacionamento),1782,278528,3
+rl_ativ_col_tema_saude,tabela,rl (relacionamento),5431,737280,3
+rl_ator_papel_perfil,tabela,rl (relacionamento),27337,4743168,2
+rl_beneficio_cidadao_aldeado,tabela,rl (relacionamento),0,16384,3
+rl_calendario_vacnl_grupo_alvo,tabela,rl (relacionamento),246,114688,7
+rl_cds_atend_dom_proced,tabela,rl (relacionamento),43197,5144576,2
+rl_cds_atend_dom_situacao_pres,tabela,rl (relacionamento),73391,9003008,2
+rl_cds_atend_individual_ciap,tabela,rl (relacionamento),404732,52977664,2
+rl_cds_atend_individual_condut,tabela,rl (relacionamento),436594,56434688,2
+rl_cds_atend_individual_exame,tabela,rl (relacionamento),360855,52191232,3
+rl_cds_atend_individual_nasf,tabela,rl (relacionamento),58570,8183808,2
+rl_cds_atend_odont_tip_vig_buc,tabela,rl (relacionamento),175758,29876224,2
+rl_cds_atend_odonto_proced,tabela,rl (relacionamento),349903,61833216,3
+rl_cds_atend_odonto_tipo_cnslt,tabela,rl (relacionamento),131560,21446656,2
+rl_cds_atend_odonto_tipo_encam,tabela,rl (relacionamento),182790,31481856,2
+rl_cds_atend_odonto_tipo_fornc,tabela,rl (relacionamento),55399,10706944,2
+rl_cds_aval_eleg_ad_tipo_inelg,tabela,rl (relacionamento),48,24576,2
+rl_cds_aval_eleg_cds_situc_prs,tabela,rl (relacionamento),2379,335872,2
+rl_cds_ficha_atend_indivdl_prf,tabela,rl (relacionamento),1254,253952,2
+rl_cds_ficha_atend_odonto_prof,tabela,rl (relacionamento),29653,4489216,2
+rl_cds_ficha_ativ_col_pratica,tabela,rl (relacionamento),45585,6807552,2
+rl_cds_ficha_ativ_col_prof,tabela,rl (relacionamento),24503,6029312,2
+rl_cds_ficha_ativ_col_pub_alvo,tabela,rl (relacionamento),36411,5824512,2
+rl_cds_ficha_ativ_col_tema,tabela,rl (relacionamento),17632,3309568,2
+rl_cds_proced_adm_medicamento,tabela,rl (relacionamento),0,32768,3
+rl_cds_prontuario_unidade_saud,tabela,rl (relacionamento),0,24576,3
+rl_cds_visita_dom_motivo,tabela,rl (relacionamento),1107861,215318528,2
+rl_ciap_cid10,tabela,rl (relacionamento),3546,417792,2
+rl_credencial_integ_localidade,tabela,rl (relacionamento),0,16384,3
+rl_credencial_integ_recurso,tabela,rl (relacionamento),0,16384,3
+rl_evol_aval_tp_vig_saude_bucl,tabela,rl (relacionamento),316612,50716672,2
+rl_evolucao_avaliacao_ciap_cid,tabela,rl (relacionamento),3396425,1380335616,6
+rl_evolucao_odonto_parte_bucal,tabela,rl (relacionamento),320964,45662208,2
+rl_evolucao_odonto_proced,tabela,rl (relacionamento),426752,60719104,2
+rl_evolucao_plano_ciap,tabela,rl (relacionamento),2710386,898023424,6
+rl_evolucao_subjetivo_ciap,tabela,rl (relacionamento),2612580,844521472,4
+rl_grupo_ativ_col_cidadao,tabela,rl (relacionamento),581,229376,4
+rl_grupo_ativ_col_prof,tabela,rl (relacionamento),33,73728,4
+rl_grupo_condicao_ciap_cid,tabela,rl (relacionamento),1360,294912,4
+rl_historico_cabecalho,tabela,rl (relacionamento),2646,311296,2
+rl_inscrito_topico_notificacao,tabela,rl (relacionamento),0,24576,5
+rl_lote_credencial_integracao,tabela,rl (relacionamento),0,24576,3
+rl_manifest_alergiaevolucao,tabela,rl (relacionamento),1722,204800,2
+rl_perfil_cbo_padrao,tabela,rl (relacionamento),336,98304,5
+rl_proced_atributo_complem,tabela,rl (relacionamento),10171,3858432,4
+rl_proced_cbo,tabela,rl (relacionamento),201424,106954752,5
+rl_proced_cds_proced,tabela,rl (relacionamento),113957,12189696,2
+rl_proced_cid10,tabela,rl (relacionamento),82068,42262528,6
+rl_proced_exame_detalhe,tabela,rl (relacionamento),1,57344,3
+rl_proced_grupo_exame,tabela,rl (relacionamento),81,114688,3
+rl_proced_tipo_registro,tabela,rl (relacionamento),7470,2621440,4
+rl_prof_municipio,tabela,rl (relacionamento),2392,303104,2
+rl_qst_associacao_opcao_pergnt,tabela,rl (relacionamento),6,57344,2
+rl_qst_resposta_opcao_pergunta,tabela,rl (relacionamento),841,204800,2
+rl_recurso_acao,tabela,rl (relacionamento),361,73728,3
+rl_respostamca_opcaomca,tabela,rl (relacionamento),217826,24428544,3
+rl_situacaoface_evolucaodente,tabela,rl (relacionamento),2168901,369909760,3
+rl_situacaoraiz_evolucaodente,tabela,rl (relacionamento),498737,92962816,3
+rl_tecido_mole_lesao,tabela,rl (relacionamento),3094,802816,3
+rl_tipo_atend_proced_automatic,tabela,rl (relacionamento),125,57344,2
+rl_tipo_consulta_odnt_prc_auto,tabela,rl (relacionamento),78,57344,2
+rl_tipo_encam_odonto_procd_aut,tabela,rl (relacionamento),20,57344,2
+rl_tipo_servico_padrao,tabela,rl (relacionamento),0,73728,3
+rl_unidade_medida_dose,tabela,rl (relacionamento),0,40960,3
+rl_unidade_saude_complexidade,tabela,rl (relacionamento),222,73728,2
+rl_unidade_saude_horus,tabela,rl (relacionamento),1,24576,3
+rl_unidade_saude_tipo_servico,tabela,rl (relacionamento),2414,491520,2
+rl_via_adm_local_apl_vacina,tabela,rl (relacionamento),42,24576,2
+spring_session,tabela,outra,0,32768,7
+spring_session_attributes,tabela,outra,0,16384,3
+ta_ad_cidadao,tabela,ta (auditoria),0,24576,24
+ta_ad_cidadao_historico,tabela,ta (auditoria),0,8192,9
+ta_adm_geral,tabela,ta (auditoria),0,24576,5
+ta_adm_municipal,tabela,ta (auditoria),0,24576,9
+ta_agend_compartilhado,tabela,ta (auditoria),342,106496,11
+ta_agendado,tabela,ta (auditoria),12754615,4173070336,25
+ta_aldeia_localidade,tabela,ta (auditoria),0,8192,6
+ta_alergia,tabela,ta (auditoria),8766,1097728,10
+ta_alergia_evolucao,tabela,ta (auditoria),4308,753664,14
+ta_animais_domicilio,tabela,ta (auditoria),18046,3432448,15
+ta_antecedente,tabela,ta (auditoria),249311,82378752,35
+ta_antecedente_ciap,tabela,ta (auditoria),7833,909312,6
+ta_antecedente_historico,tabela,ta (auditoria),137300,55304192,5
+ta_antecedente_item,tabela,ta (auditoria),209489,70541312,8
+ta_arquivo,tabela,ta (auditoria),31957,14655488,12
+ta_arquivo_atendprof,tabela,ta (auditoria),15003,2555904,9
+ta_atend,tabela,ta (auditoria),17163144,5768724480,25
+ta_atend_obs,tabela,ta (auditoria),1953,286720,7
+ta_atend_obs_plano_cuidado,tabela,ta (auditoria),2846,942080,7
+ta_atend_obs_responsavel,tabela,ta (auditoria),787,180224,7
+ta_atend_proced,tabela,ta (auditoria),2233166,1140318208,9
+ta_atend_prof,tabela,ta (auditoria),16179441,5192613888,30
+ta_atend_prof_conduta,tabela,ta (auditoria),2404224,945856512,5
+ta_atend_prof_obs,tabela,ta (auditoria),2148,278528,5
+ta_atend_prof_odonto,tabela,ta (auditoria),452472,67887104,6
+ta_atend_prof_odonto_tipo_encm,tabela,ta (auditoria),247590,40091648,5
+ta_atend_prof_odonto_tipo_frnc,tabela,ta (auditoria),37162,3866624,5
+ta_atend_prof_pre_natal,tabela,ta (auditoria),50830,5349376,8
+ta_atend_prof_puericultura,tabela,ta (auditoria),30129,2850816,5
+ta_atend_prof_tipo_encam_intrn,tabela,ta (auditoria),0,8192,9
+ta_atend_tipo_servico,tabela,ta (auditoria),5596222,1732788224,5
+ta_atestado,tabela,ta (auditoria),148612,100794368,14
+ta_atestado_modelo,tabela,ta (auditoria),0,155648,7
+ta_ativ_col_cidadao_particip,tabela,ta (auditoria),0,24576,9
+ta_ativ_col_lot_env,tabela,ta (auditoria),8171,901120,6
+ta_ativ_col_observacao_cidadao,tabela,ta (auditoria),630,286720,7
+ta_ativ_col_pratica_saude,tabela,ta (auditoria),2248,303104,6
+ta_ativ_col_publico_alvo,tabela,ta (auditoria),7974,942080,6
+ta_ativ_col_registro_particip,tabela,ta (auditoria),40267,4833280,12
+ta_ativ_col_tema_reuniao,tabela,ta (auditoria),2116,270336,6
+ta_ativ_col_tema_saude,tabela,ta (auditoria),7095,778240,6
+ta_ativacao_agendamento_online,tabela,ta (auditoria),1,24576,7
+ta_atividade_coletiva,tabela,ta (auditoria),9869,3735552,21
+ta_ator_papel,tabela,ta (auditoria),475780,56492032,8
+ta_ator_papel_perfil,tabela,ta (auditoria),25731,3252224,5
+ta_beneficio_cidadao_aldeado,tabela,ta (auditoria),0,8192,6
+ta_cbo_atend,tabela,ta (auditoria),58,57344,8
+ta_cds_domicilio,tabela,ta (auditoria),589732,369041408,64
+ta_cfg_agenda,tabela,ta (auditoria),3502,827392,6
+ta_cfg_agenda_detalhe,tabela,ta (auditoria),42491,9928704,9
+ta_cfg_agenda_municipal,tabela,ta (auditoria),0,24576,6
+ta_cfg_agenda_online_detalhe,tabela,ta (auditoria),945,221184,10
+ta_cfg_certificado,tabela,ta (auditoria),0,32768,15
+ta_cidadao,tabela,ta (auditoria),1498078,1640996864,85
+ta_cidadao_aldeado,tabela,ta (auditoria),0,8192,20
+ta_cidadao_grupo,tabela,ta (auditoria),1016028,599736320,12
+ta_cidadao_unificacao_base,tabela,ta (auditoria),0,8192,9
+ta_cidadao_vinculacao_equipe,tabela,ta (auditoria),1191215,490954752,18
+ta_cirurgias_internacoes,tabela,ta (auditoria),4686,745472,9
+ta_compartilhamento_prontuario,tabela,ta (auditoria),0,8192,8
+ta_config_agenda_fechamento,tabela,ta (auditoria),22778,9273344,12
+ta_config_atencao_domiciliar,tabela,ta (auditoria),0,24576,6
+ta_config_atend_domiciliar,tabela,ta (auditoria),0,8192,8
+ta_config_sistema,tabela,ta (auditoria),2508,581632,9
+ta_credencial_integ_localidade,tabela,ta (auditoria),0,8192,6
+ta_credencial_integ_recurso,tabela,ta (auditoria),0,8192,6
+ta_credencial_integracao,tabela,ta (auditoria),0,16384,15
+ta_cuidado_compartilhado,tabela,ta (auditoria),0,16384,24
+ta_cuidado_compartilhado_evol,tabela,ta (auditoria),0,16384,23
+ta_encaminhamento,tabela,ta (auditoria),284082,162136064,13
+ta_equipe,tabela,ta (auditoria),8410,1933312,13
+ta_equipe_unificacao_base,tabela,ta (auditoria),0,8192,8
+ta_estagio,tabela,ta (auditoria),459,139264,13
+ta_evol_aval_tp_vig_saude_bucl,tabela,ta (auditoria),245062,39747584,5
+ta_evolucao_avaliacao,tabela,ta (auditoria),2080597,1157668864,6
+ta_evolucao_avaliacao_ciap_cid,tabela,ta (auditoria),2600810,1133993984,9
+ta_evolucao_dente,tabela,ta (auditoria),2381281,357736448,11
+ta_evolucao_objetivo,tabela,ta (auditoria),2648678,1434238976,6
+ta_evolucao_odonto,tabela,ta (auditoria),264288,71720960,11
+ta_evolucao_odonto_parte_bucal,tabela,ta (auditoria),264288,32497664,5
+ta_evolucao_odonto_proced,tabela,ta (auditoria),357585,44408832,5
+ta_evolucao_plano,tabela,ta (auditoria),2607867,1424588800,5
+ta_evolucao_plano_ciap,tabela,ta (auditoria),2035733,823951360,9
+ta_evolucao_subjetivo,tabela,ta (auditoria),3325343,1844715520,6
+ta_evolucao_subjetivo_ciap,tabela,ta (auditoria),1872710,795631616,7
+ta_exame_clearance_creatina,tabela,ta (auditoria),0,98304,6
+ta_exame_colesterol_hdl,tabela,ta (auditoria),111386,13975552,6
+ta_exame_colesterol_ldl,tabela,ta (auditoria),112426,13852672,6
+ta_exame_colesterol_total,tabela,ta (auditoria),118784,15097856,6
+ta_exame_creatina_serica,tabela,ta (auditoria),110713,14131200,6
+ta_exame_hemoglobina_glicada,tabela,ta (auditoria),113994,14344192,6
+ta_exame_prenatal,tabela,ta (auditoria),8749,966656,8
+ta_exame_puericultura,tabela,ta (auditoria),1865,245760,6
+ta_exame_requisitado,tabela,ta (auditoria),7463411,1651015680,17
+ta_exame_triglicerideos,tabela,ta (auditoria),115200,14352384,6
+ta_gestor_estadual,tabela,ta (auditoria),0,24576,5
+ta_gestor_municipal,tabela,ta (auditoria),0,24576,5
+ta_grupo_exame,tabela,ta (auditoria),0,24576,9
+ta_guia_encaminhamento,tabela,ta (auditoria),0,16384,11
+ta_imunobiologico_lote,tabela,ta (auditoria),64568,24854528,12
+ta_integracao_horus,tabela,ta (auditoria),1,24576,8
+ta_ivcf,tabela,ta (auditoria),8714,1490944,21
+ta_ivcf_aplicacao,tabela,ta (auditoria),198701,22167552,7
+ta_justificativa_agenda,tabela,ta (auditoria),994995,587898880,11
+ta_justificativa_status_ciddao,tabela,ta (auditoria),0,32768,10
+ta_lembrete,tabela,ta (auditoria),9287,1122304,8
+ta_lembrete_evolucao,tabela,ta (auditoria),5529,1187840,10
+ta_lista_espera,tabela,ta (auditoria),4848,1294336,17
+ta_lotacao,tabela,ta (auditoria),466594,93241344,17
+ta_manifest_alergiaevolucao,tabela,ta (auditoria),1722,204800,5
+ta_marcador_consumo_alimentar,tabela,ta (auditoria),17761,1744896,5
+ta_medicamento,tabela,ta (auditoria),152435,35807232,9
+ta_medicamento_catmat,tabela,ta (auditoria),2421681,915111936,13
+ta_medicamento_uso_continuo,tabela,ta (auditoria),1103027,252002304,7
+ta_medicao,tabela,ta (auditoria),799675,340647936,42
+ta_modelo_personalizado,tabela,ta (auditoria),0,229376,9
+ta_neuro_alter_fenot,tabela,ta (auditoria),28110,3334144,8
+ta_neuro_alter_fenot_evolucao,tabela,ta (auditoria),24654,2932736,8
+ta_neuro_fator_risco,tabela,ta (auditoria),34070,3956736,8
+ta_neuro_fator_risco_evolucao,tabela,ta (auditoria),30178,3522560,8
+ta_neuro_marco,tabela,ta (auditoria),201694,23322624,8
+ta_neuro_marco_evolucao,tabela,ta (auditoria),188512,25501696,10
+ta_nodo,tabela,ta (auditoria),4,57344,9
+ta_odontograma,tabela,ta (auditoria),222126,42819584,10
+ta_orientacao,tabela,ta (auditoria),105578,49790976,7
+ta_pedido_envio_base,tabela,ta (auditoria),0,16384,12
+ta_perfil,tabela,ta (auditoria),0,24576,11
+ta_perfil_recurso,tabela,ta (auditoria),1248,253952,6
+ta_periodo_ausencia,tabela,ta (auditoria),0,8192,7
+ta_periograma_completo,tabela,ta (auditoria),96,90112,26
+ta_periograma_simplificado,tabela,ta (auditoria),1067,180224,13
+ta_pre_natal,tabela,ta (auditoria),28187,3997696,12
+ta_problema,tabela,ta (auditoria),962591,322084864,11
+ta_problema_evolucao,tabela,ta (auditoria),629254,263012352,14
+ta_proced_grupo_exame,tabela,ta (auditoria),639,147456,6
+ta_prof,tabela,ta (auditoria),44593,12247040,29
+ta_prof_historico_cns,tabela,ta (auditoria),4107,630784,6
+ta_prof_municipio,tabela,ta (auditoria),0,8192,5
+ta_prontuario,tabela,ta (auditoria),195340,44785664,8
+ta_prontuario_grupo_historico,tabela,ta (auditoria),102515,25100288,7
+ta_prontuario_unidade_saude,tabela,ta (auditoria),0,57344,7
+ta_rascunho_atend_prof,tabela,ta (auditoria),18888,103079936,6
+ta_receita_medicamento,tabela,ta (auditoria),2603383,1097703424,36
+ta_registro_vacinacao,tabela,ta (auditoria),1298831,439812096,25
+ta_requisicao_exame,tabela,ta (auditoria),744910,271646720,11
+ta_resposta_mca,tabela,ta (auditoria),181360,19103744,6
+ta_respostamca_opcaomca,tabela,ta (auditoria),217832,22839296,6
+ta_retificacao_atend,tabela,ta (auditoria),920,1343488,15
+ta_servidor_smtp,tabela,ta (auditoria),0,32768,12
+ta_sinan_notificacao_evolucao,tabela,ta (auditoria),816,139264,7
+ta_sistema_externo,tabela,ta (auditoria),0,16384,14
+ta_situacaoface_evolucaodente,tabela,ta (auditoria),1746240,229859328,6
+ta_situacaoraiz_evolucaodente,tabela,ta (auditoria),109822,12443648,6
+ta_substancia_espec_alergia,tabela,ta (auditoria),4296,499712,8
+ta_tecido_mole,tabela,ta (auditoria),17870,2236416,10
+ta_tecido_mole_lesao,tabela,ta (auditoria),3094,475136,6
+ta_territorio_cidadao_erro,tabela,ta (auditoria),180,106496,7
+ta_territorio_domicilio_erro,tabela,ta (auditoria),1143,368640,7
+ta_tipo_servico,tabela,ta (auditoria),0,24576,8
+ta_unidade_saude,tabela,ta (auditoria),13256,4317184,28
+ta_unidade_saude_complexidade,tabela,ta (auditoria),5,24576,5
+ta_unidade_saude_horus,tabela,ta (auditoria),0,8192,6
+ta_unidade_saude_tipo_servico,tabela,ta (auditoria),1619,212992,5
+ta_unidade_saude_unif_base,tabela,ta (auditoria),0,8192,7
+ta_unificacao_base,tabela,ta (auditoria),0,16384,12
+ta_usuario,tabela,ta (auditoria),840131,265609216,21
+ta_vacinacao,tabela,ta (auditoria),386917,128991232,11
+ta_videochamada,tabela,ta (auditoria),0,8192,7
+ta_vinculacao_equipes,tabela,ta (auditoria),170,57344,6
+ta_vinculacao_servico,tabela,ta (auditoria),0,8192,7
+tb_acomp_cidadaos_vinc_prcs,tabela,tb,872,147456,5
+tb_acomp_cidadaos_vinculados,tabela,tb,196334,121470976,59
+tb_ad_cidadao,tabela,tb,394,368640,21
+tb_ad_destino,tabela,tb,9,24576,3
+tb_ad_modalidade,tabela,tb,5,24576,3
+tb_ad_origem,tabela,tb,8,24576,4
+tb_ad_questao,tabela,tb,9232,1515520,7
+tb_ad_resposta,tabela,tb,14802,1974272,4
+tb_ad_sync_entity,tabela,tb,11,24576,5
+tb_ad_tipo_elegivel,tabela,tb,4,24576,3
+tb_ad_tipo_inelegivel,tabela,tb,5,24576,3
+tb_ad_transmissao_sessao,tabela,tb,40,65536,4
+tb_adm_geral,tabela,tb,1,24576,2
+tb_adm_municipal,tabela,tb,1,40960,6
+tb_agend_compartilhado,tabela,tb,313,90112,4
+tb_agenda_fixada_ator_papel,tabela,tb,194,98304,3
+tb_agendado,tabela,tb,5232092,3709132800,22
+tb_aldeia,tabela,tb,7877,1654784,12
+tb_alergia,tabela,tb,4762,1302528,7
+tb_alergia_evolucao,tabela,tb,4684,1105920,11
+tb_alim_bebida,tabela,tb,10,24576,2
+tb_animais_domicilio,tabela,tb,31820,4145152,12
+tb_antecedente,tabela,tb,230656,47259648,31
+tb_antecedente_historico,tabela,tb,144439,47333376,2
+tb_antecedente_item,tabela,tb,245842,73646080,4
+tb_antecedente_tipo_item,tabela,tb,28,32768,3
+tb_aplicacao_medicamento,tabela,tb,28,1810432,4
+tb_arcada,tabela,tb,2,24576,1
+tb_arquivo,tabela,tb,15553,8101888,9
+tb_arquivo_temporario,tabela,tb,0,2408448,7
+tb_assinatura_eletronica_atend,tabela,tb,0,16384,5
+tb_atend,tabela,tb,4941663,5831016448,22
+tb_atend_obs,tabela,tb,1188,294912,4
+tb_atend_obs_plano_cuidado,tabela,tb,3018,991232,4
+tb_atend_prof,tabela,tb,5592691,7034445824,27
+tb_atend_prof_ad,tabela,tb,4046,917504,17
+tb_atend_prof_ad_qst,tabela,tb,10677,1286144,6
+tb_atend_prof_obs,tabela,tb,2044,253952,2
+tb_atend_prof_odonto,tabela,tb,302875,39518208,3
+tb_atend_prof_pre_natal,tabela,tb,55032,8511488,5
+tb_atend_prof_puericultura,tabela,tb,31307,2695168,2
+tb_atend_prof_tipo_encam_intrn,tabela,tb,1259625,357146624,6
+tb_atestado,tabela,tb,164508,114302976,9
+tb_atestado_modelo,tabela,tb,0,131072,4
+tb_ativ_col_cidadao_particip,tabela,tb,0,24576,6
+tb_ativ_col_grupo,tabela,tb,113,98304,5
+tb_ativ_col_observacao_cidadao,tabela,tb,502,327680,4
+tb_ativ_col_registro_particip,tabela,tb,32451,5988352,9
+tb_ativ_col_unificacao_base,tabela,tb,0,8192,4
+tb_ativacao_agendamento_online,tabela,tb,5,24576,4
+tb_atividade_coletiva,tabela,tb,4660,3497984,18
+tb_ator,tabela,tb,56358,3350528,1
+tb_ator_papel,tabela,tb,13026,2727936,5
+tb_atributo_complem,tabela,tb,48,65536,4
+tb_auditoria_evento,tabela,tb,51007856,24426807296,8
+tb_auditoria_processo,tabela,tb,0,49152,8
+tb_bairro,tabela,tb,72989,17260544,5
+tb_beneficio,tabela,tb,0,24576,3
+tb_calendario_vacinal,tabela,tb,78,73728,6
+tb_categ_substancia_alergia,tabela,tb,0,40960,4
+tb_categoria_agente_causador,tabela,tb,7,24576,3
+tb_categoria_arquivo_atendprof,tabela,tb,0,24576,2
+tb_cbo,tabela,tb,2612,737280,5
+tb_cbo_atend,tabela,tb,60,57344,5
+tb_cds_adm_medicamento,tabela,tb,6,24576,2
+tb_cds_aleitamento_materno,tabela,tb,4,24576,2
+tb_cds_atend_domiciliar,tabela,tb,27750,26148864,16
+tb_cds_atend_individual,tabela,tb,389429,156925952,28
+tb_cds_atend_odonto,tabela,tb,174342,62668800,13
+tb_cds_ativ_col_participante,tabela,tb,240427,52019200,11
+tb_cds_ativ_col_pratica,tabela,tb,30,32768,3
+tb_cds_ativ_col_publico_alvo,tabela,tb,18,32768,3
+tb_cds_ativ_col_tema,tabela,tb,7,32768,3
+tb_cds_aval_elegibilidade,tabela,tb,865,1671168,53
+tb_cds_cad_domiciliar,tabela,tb,360683,433053696,47
+tb_cds_cad_individual,tabela,tb,669630,1338540032,49
+tb_cds_cidadao_resposta,tabela,tb,13751984,2914820096,6
+tb_cds_domicilio,tabela,tb,38848,116105216,61
+tb_cds_domicilio_familia,tabela,tb,200540,67649536,10
+tb_cds_domicilio_resposta,tabela,tb,2860981,675463168,6
+tb_cds_ficha_atend_domiciliar,tabela,tb,14821,7282688,9
+tb_cds_ficha_atend_individual,tabela,tb,127566,45539328,8
+tb_cds_ficha_atend_odonto,tabela,tb,48871,21430272,8
+tb_cds_ficha_ativ_col,tabela,tb,30047,20594688,21
+tb_cds_ficha_consumo_alimentar,tabela,tb,399,368640,15
+tb_cds_ficha_proced,tabela,tb,37119,14368768,15
+tb_cds_ficha_vacinacao,tabela,tb,2954,1155072,11
+tb_cds_ficha_visita_domiciliar,tabela,tb,505775,222879744,8
+tb_cds_ficha_zika_microcefalia,tabela,tb,0,32768,26
+tb_cds_pic,tabela,tb,8,49152,3
+tb_cds_proced,tabela,tb,171060,42745856,10
+tb_cds_prof,tabela,tb,2119,868352,6
+tb_cds_tipo_atend_nasf,tabela,tb,3,32768,3
+tb_cds_tipo_ativ_col,tabela,tb,7,32768,3
+tb_cds_tipo_conduta,tabela,tb,12,32768,3
+tb_cds_tipo_cuidador,tabela,tb,8,32768,3
+tb_cds_tipo_imovel,tabela,tb,13,32768,3
+tb_cds_tipo_origem,tabela,tb,6,24576,3
+tb_cds_tipo_situacao_presente,tabela,tb,24,32768,3
+tb_cds_tipo_vig_saude_bucal,tabela,tb,7,32768,3
+tb_cds_turno,tabela,tb,3,32768,3
+tb_cds_vacina,tabela,tb,9414,2867200,18
+tb_cds_vacinacao,tabela,tb,5727,2260992,12
+tb_cds_visita_dom_desfecho,tabela,tb,3,32768,3
+tb_cds_visita_dom_motivo,tabela,tb,37,32768,3
+tb_cds_visita_domiciliar,tabela,tb,678130,280461312,22
+tb_cfg_agenda,tabela,tb,4706,1318912,3
+tb_cfg_agenda_detalhe,tabela,tb,44472,17973248,6
+tb_cfg_agenda_municipal,tabela,tb,1,24576,3
+tb_cfg_agenda_online_detalhe,tabela,tb,121,131072,7
+tb_cfg_certificado,tabela,tb,0,32768,12
+tb_ciap,tabela,tb,750,311296,7
+tb_ciap_capitulo,tabela,tb,18,32768,3
+tb_ciap_componente,tabela,tb,7,24576,2
+tb_ciap_dab,tabela,tb,24,24576,2
+tb_ciap_ms,tabela,tb,726,434176,10
+tb_cid10,tabela,tb,14236,9691136,8
+tb_cidadao,tabela,tb,354803,767008768,80
+tb_cidadao_aldeado,tabela,tb,0,16384,17
+tb_cidadao_bolsa_familia,tabela,tb,279681,80183296,7
+tb_cidadao_grupo,tabela,tb,398738,233504768,9
+tb_cidadao_grupo_ativ_col,tabela,tb,367,212992,7
+tb_cidadao_nucleo_familiar,tabela,tb,206050,63889408,11
+tb_cidadao_unificacao_base,tabela,tb,0,24576,6
+tb_cidadao_vinculacao_equipe,tabela,tb,281936,170270720,15
+tb_cirurgias_internacoes,tabela,tb,6018,1081344,6
+tb_classe_imunobiologico,tabela,tb,3,32768,3
+tb_classificacao_prioridade_cc,tabela,tb,4,24576,3
+tb_classificacao_risco,tabela,tb,10,24576,4
+tb_classificacao_risco_encam,tabela,tb,4,24576,3
+tb_cnes,tabela,tb,0,40960,3
+tb_complexidade,tabela,tb,7,24576,3
+tb_conduta_cuidado_compartilhd,tabela,tb,0,24576,3
+tb_config_agenda_fechamento,tabela,tb,19835,9854976,9
+tb_config_atencao_domiciliar,tabela,tb,1,40960,3
+tb_config_atend_domiciliar,tabela,tb,0,32768,5
+tb_config_sistema,tabela,tb,36,73728,6
+tb_conselho_classe,tabela,tb,12,32768,5
+tb_contexto_pergunta,tabela,tb,2,24576,2
+tb_credencial_integracao,tabela,tb,0,24576,12
+tb_criador_reserva_unif_base,tabela,tb,0,8192,8
+tb_criticidade_alergia,tabela,tb,3,24576,3
+tb_cronicidade,tabela,tb,3,24576,2
+tb_cuidado_compartilhado,tabela,tb,0,106496,21
+tb_cuidado_compartilhado_evol,tabela,tb,0,98304,19
+tb_cuidado_finalizacao_auto,tabela,tb,0,8192,5
+tb_dado_recebido_competencia,tabela,tb,61,24576,4
+tb_dado_recebido_info_instalac,tabela,tb,2998,1646592,9
+tb_dado_rel_proc_erros,tabela,tb,0,16384,3
+tb_dado_rel_processamento,tabela,tb,3112,524288,12
+tb_dado_transp,tabela,tb,7538190,11730952192,14
+tb_dado_transp_recebido,tabela,tb,763385,286998528,9
+tb_dado_transp_recebido_online,tabela,tb,0,40960,18
+tb_dente,tabela,tb,52,57344,3
+tb_dia_semana,tabela,tb,7,24576,2
+tb_dim_agrupador_filtro,tabela,dimensao,4971,966656,7
+tb_dim_aldeia,tabela,dimensao,0,40960,5
+tb_dim_aleitamento,tabela,dimensao,5,32768,4
+tb_dim_catmat,tabela,dimensao,1769,360448,7
+tb_dim_cbo,tabela,dimensao,1084,565248,5
+tb_dim_ciap,tabela,dimensao,741,548864,5
+tb_dim_cid,tabela,dimensao,8525,5603328,6
+tb_dim_cidadao_pec_grupo,tabela,dimensao,707121,245923840,6
+tb_dim_classificacao_risc_enc,tabela,dimensao,5,32768,6
+tb_dim_condicao_maternal,tabela,dimensao,0,24576,4
+tb_dim_conduta_ad,tabela,dimensao,7,32768,3
+tb_dim_conduta_cuidado,tabela,dimensao,0,24576,3
+tb_dim_cuidador,tabela,dimensao,9,32768,4
+tb_dim_desfecho_visita,tabela,dimensao,4,32768,4
+tb_dim_dose_frequencia,tabela,dimensao,4,32768,5
+tb_dim_dose_frequencia_medida,tabela,dimensao,4,32768,5
+tb_dim_dose_imunobiologico,tabela,dimensao,38,65536,7
+tb_dim_dsei,tabela,dimensao,0,24576,4
+tb_dim_duracao_tratamento_med,tabela,dimensao,5,32768,6
+tb_dim_equipe,tabela,dimensao,93,106496,5
+tb_dim_especialidade,tabela,dimensao,56,57344,5
+tb_dim_estrategia_vacinacao,tabela,dimensao,10,32768,4
+tb_dim_etnia,tabela,dimensao,406,90112,4
+tb_dim_faixa_etaria,tabela,dimensao,22,32768,6
+tb_dim_forma_farmaceutica,tabela,dimensao,68,32768,5
+tb_dim_frequencia_alimentacao,tabela,dimensao,4,32768,4
+tb_dim_grau_vulnerabilidade,tabela,dimensao,0,24576,3
+tb_dim_grupo_atendimento,tabela,dimensao,103,73728,3
+tb_dim_grupo_cbo,tabela,dimensao,191,65536,5
+tb_dim_identidade_genero,tabela,dimensao,5,32768,4
+tb_dim_imunobiologico,tabela,dimensao,81,90112,6
+tb_dim_inep,tabela,dimensao,142,90112,4
+tb_dim_local_apl_vacina,tabela,dimensao,0,24576,4
+tb_dim_local_atendimento,tabela,dimensao,16,32768,5
+tb_dim_modalidade_ad,tabela,dimensao,5,32768,4
+tb_dim_municipio,tabela,dimensao,3410,1589248,6
+tb_dim_nacionalidade,tabela,dimensao,4,24576,5
+tb_dim_pais,tabela,dimensao,347,73728,5
+tb_dim_pic,tabela,dimensao,9,32768,4
+tb_dim_polo_base,tabela,dimensao,0,40960,5
+tb_dim_povo_comunidad_trad,tabela,dimensao,0,24576,3
+tb_dim_prioridade_cuidado,tabela,dimensao,0,24576,3
+tb_dim_procedencia_origem,tabela,dimensao,6,32768,4
+tb_dim_procedimento,tabela,dimensao,1608,1507328,7
+tb_dim_profissional,tabela,dimensao,2363,1613824,5
+tb_dim_raca_cor,tabela,dimensao,6,32768,5
+tb_dim_racionalidade_saude,tabela,dimensao,7,32768,4
+tb_dim_sexo,tabela,dimensao,3,24576,5
+tb_dim_situacao_problema,tabela,dimensao,0,24576,3
+tb_dim_situacao_trabalho,tabela,dimensao,11,32768,5
+tb_dim_tempo,tabela,dimensao,81451,7323648,6
+tb_dim_tempo_morador_rua,tabela,dimensao,5,32768,4
+tb_dim_tipo_abastecimento_agua,tabela,dimensao,6,32768,4
+tb_dim_tipo_acesso_domicilio,tabela,dimensao,5,32768,4
+tb_dim_tipo_atendimento,tabela,dimensao,11,32768,6
+tb_dim_tipo_atividade,tabela,dimensao,8,32768,6
+tb_dim_tipo_condicao_peso,tabela,dimensao,4,32768,4
+tb_dim_tipo_consulta_odonto,tabela,dimensao,6,32768,4
+tb_dim_tipo_destino_lixo,tabela,dimensao,5,32768,4
+tb_dim_tipo_domicilio,tabela,dimensao,5,32768,4
+tb_dim_tipo_elegibilidade,tabela,dimensao,4,32768,4
+tb_dim_tipo_endereco,tabela,dimensao,0,24576,4
+tb_dim_tipo_escoamento_sanitar,tabela,dimensao,7,32768,4
+tb_dim_tipo_escolaridade,tabela,dimensao,16,32768,5
+tb_dim_tipo_ficha,tabela,dimensao,15,32768,5
+tb_dim_tipo_glicemia,tabela,dimensao,5,24576,5
+tb_dim_tipo_imovel,tabela,dimensao,13,32768,5
+tb_dim_tipo_localizacao,tabela,dimensao,3,32768,4
+tb_dim_tipo_logradouro,tabela,dimensao,282,73728,4
+tb_dim_tipo_material_parede,tabela,dimensao,9,32768,4
+tb_dim_tipo_orientacao_sexual,tabela,dimensao,5,32768,4
+tb_dim_tipo_origem,tabela,dimensao,7,32768,3
+tb_dim_tipo_origem_dado_transp,tabela,dimensao,7,32768,3
+tb_dim_tipo_origem_energ_elet,tabela,dimensao,0,24576,4
+tb_dim_tipo_parentesco,tabela,dimensao,11,32768,5
+tb_dim_tipo_participacao_atend,tabela,dimensao,0,24576,3
+tb_dim_tipo_posse_terra,tabela,dimensao,9,32768,4
+tb_dim_tipo_renda_familiar,tabela,dimensao,8,32768,4
+tb_dim_tipo_saida_cadastro,tabela,dimensao,3,32768,4
+tb_dim_tipo_situacao_moradia,tabela,dimensao,9,32768,4
+tb_dim_tipo_tratamento_agua,tabela,dimensao,6,32768,4
+tb_dim_turno,tabela,dimensao,4,32768,4
+tb_dim_uf,tabela,dimensao,28,32768,6
+tb_dim_unidade_saude,tabela,dimensao,68,106496,6
+tb_dim_via_adm_vacina,tabela,dimensao,0,24576,4
+tb_dim_via_administracao,tabela,dimensao,29,32768,5
+tb_dim_vinculacao_equipes,tabela,dimensao,34,57344,3
+tb_dim_zika_tipo_exame,tabela,dimensao,18,32768,4
+tb_dose_imunobiologico,tabela,tb,82,73728,6
+tb_dsei,tabela,tb,0,65536,20
+tb_encaminhamento,tabela,tb,339703,175194112,10
+tb_envio_log,tabela,tb,0,16384,5
+tb_envio_rnds,tabela,tb,2505341,6304571392,16
+tb_equipe,tabela,tb,100,278528,10
+tb_equipe_unificacao_base,tabela,tb,0,8192,5
+tb_escolaridade,tabela,tb,15,49152,3
+tb_especialidade_sisreg,tabela,tb,76,73728,7
+tb_estado_civil,tabela,tb,5,24576,2
+tb_estagio,tabela,tb,356,163840,10
+tb_estagio_unificacao_base,tabela,tb,0,8192,16
+tb_estrategia_vacinacao,tabela,tb,10,32768,6
+tb_etl_auxiliar_number,tabela,tb,0,16384,2
+tb_etnia,tabela,tb,404,90112,3
+tb_evolucao_avaliacao,tabela,tb,2049493,1219248128,3
+tb_evolucao_dente,tabela,tb,2966166,802529280,8
+tb_evolucao_objetivo,tabela,tb,3098846,1646305280,3
+tb_evolucao_odonto,tabela,tb,314547,95477760,7
+tb_evolucao_plano,tabela,tb,2594633,1561911296,2
+tb_evolucao_subjetivo,tabela,tb,3739553,2124169216,3
+tb_exame_clearance_creatina,tabela,tb,308,131072,3
+tb_exame_colesterol_hdl,tabela,tb,121773,14450688,3
+tb_exame_colesterol_ldl,tabela,tb,119663,14409728,3
+tb_exame_colesterol_total,tabela,tb,131303,15917056,3
+tb_exame_creatina_serica,tabela,tb,121837,14393344,3
+tb_exame_detalhe,tabela,tb,1,40960,8
+tb_exame_detalhe_resultado,tabela,tb,0,40960,6
+tb_exame_hemoglobina_glicada,tabela,tb,130852,15187968,3
+tb_exame_prenatal,tabela,tb,10888,1253376,5
+tb_exame_puericultura,tabela,tb,2032,270336,3
+tb_exame_requisitado,tabela,tb,6354970,2376876032,14
+tb_exame_triglicerideos,tabela,tb,127205,15302656,3
+tb_faixa_etaria_vacinacao,tabela,tb,175,90112,10
+tb_familia,tabela,tb,61882,30040064,19
+tb_fat_atd_ind_encaminhamentos,tabela,fato,317979,294559744,27
+tb_fat_atd_ind_exames,tabela,fato,745278,703307776,29
+tb_fat_atd_ind_medicamentos,tabela,fato,2637859,2618417152,37
+tb_fat_atd_ind_problemas,tabela,fato,2524405,3424690176,30
+tb_fat_atd_ind_procedimentos,tabela,fato,8800691,11611496448,28
+tb_fat_atend_dom_prob_cond,tabela,fato,6738,2859008,28
+tb_fat_atend_dom_proced,tabela,fato,59280,21774336,20
+tb_fat_atend_odonto_encaminham,tabela,fato,12413,11370496,25
+tb_fat_atend_odonto_exames,tabela,fato,2551,2850816,36
+tb_fat_atend_odonto_medicament,tabela,fato,48867,46891008,37
+tb_fat_atend_odonto_problemas,tabela,fato,406845,311074816,30
+tb_fat_atend_odonto_proced,tabela,fato,1081280,1536466944,28
+tb_fat_atendimento_domiciliar,tabela,fato,32995,30515200,55
+tb_fat_atendimento_individual,tabela,fato,2198152,4271415296,81
+tb_fat_atendimento_odonto,tabela,fato,515293,1592868864,81
+tb_fat_atividade_coletiva,tabela,fato,38061,19636224,27
+tb_fat_atvdd_coletiva_ext,tabela,fato,24105,18505728,65
+tb_fat_atvdd_coletiva_int,tabela,fato,9938,4399104,40
+tb_fat_atvdd_coletiva_part,tabela,fato,263326,134324224,25
+tb_fat_atvdd_coletiva_propart,tabela,fato,47110,15720448,16
+tb_fat_avaliacao_elegibilidade,tabela,fato,1644,2392064,90
+tb_fat_cad_dom_familia,tabela,fato,244768,242802688,28
+tb_fat_cad_domiciliar,tabela,fato,313049,1538301952,70
+tb_fat_cad_individual,tabela,fato,603811,1144946688,137
+tb_fat_cidadao,tabela,fato,603559,3112198144,38
+tb_fat_cidadao_pec,tabela,fato,328715,1311219712,15
+tb_fat_cidadao_territorio,tabela,fato,175926,1266753536,17
+tb_fat_cnslddo_ciddo_fai_cid,tabela,fato,1144188,581771264,3
+tb_fat_complementar,tabela,fato,0,73728,31
+tb_fat_consolidado_cidadao_fad,tabela,fato,1713,1327104,4
+tb_fat_consolidado_cidadao_fai,tabela,fato,205025,193208320,26
+tb_fat_consolidado_cidadao_fao,tabela,fato,91151,83271680,4
+tb_fat_consolidado_cidadao_fci,tabela,fato,131440,120889344,21
+tb_fat_consolidado_cidadao_fp,tabela,fato,265353,207355904,6
+tb_fat_consolidado_cidadao_fvd,tabela,fato,84430,67018752,4
+tb_fat_cuidado_compartilhado,tabela,fato,0,24576,41
+tb_fat_familia,tabela,fato,666688,1283203072,20
+tb_fat_familia_territorio,tabela,fato,31214,88285184,19
+tb_fat_fichas,tabela,fato,7109223,4155506688,10
+tb_fat_ivcf,tabela,fato,8698,2916352,28
+tb_fat_marca_consumo_alimnt,tabela,fato,18291,7831552,63
+tb_fat_op_acompanhamento_idosa,tabela,fato,227232,138870784,4
+tb_fat_proced_atend,tabela,fato,3489308,4703903744,40
+tb_fat_proced_atend_proced,tabela,fato,3882608,3754917888,23
+tb_fat_procedimento,tabela,fato,3398258,2733170688,19
+tb_fat_rel_op_crianca,tabela,fato,323932,255385600,14
+tb_fat_rel_op_gestante,tabela,fato,26684,26951680,16
+tb_fat_rel_op_risco_cardio,tabela,fato,328655,264052736,18
+tb_fat_solicitacao_oci,tabela,fato,0,24576,19
+tb_fat_vacinacao,tabela,fato,544951,787570688,33
+tb_fat_vacinacao_vacina,tabela,fato,1506679,1120567296,31
+tb_fat_visita_domiciliar,tabela,fato,573636,815890432,74
+tb_ficha_zika_tipo_exame,tabela,tb,18,32768,3
+tb_forma_farmaceutica,tabela,tb,114,81920,4
+tb_funcao_social,tabela,tb,0,24576,3
+tb_gestor_estadual,tabela,tb,0,40960,2
+tb_gestor_municipal,tabela,tb,29,40960,2
+tb_grau_certeza_alergia,tabela,tb,0,24576,3
+tb_grau_parentesco,tabela,tb,0,24576,2
+tb_gravidade,tabela,tb,3,24576,2
+tb_grupo_alvo_vacinacao,tabela,tb,10,32768,3
+tb_grupo_atendimento,tabela,tb,99,73728,5
+tb_grupo_ativ_col,tabela,tb,9,81920,9
+tb_grupo_condicao_saude,tabela,tb,21,24576,2
+tb_grupo_especialidade,tabela,tb,3,32768,3
+tb_grupo_exame,tabela,tb,4,57344,6
+tb_guia_encaminhamento,tabela,tb,0,65536,8
+tb_historico_acesso,tabela,tb,240990,156917760,7
+tb_historico_cabecalho,tabela,tb,6763426,6480904192,18
+tb_historico_dados_exames,tabela,tb,861939,189153280,4
+tb_historico_dados_fad,tabela,tb,26507,11468800,28
+tb_historico_dados_fae,tabela,tb,1273,688128,28
+tb_historico_dados_fai,tabela,tb,1701979,1081933824,10
+tb_historico_dados_fao,tabela,tb,225594,89243648,4
+tb_historico_dados_fcc,tabela,tb,0,16384,22
+tb_historico_dados_proced,tabela,tb,3222555,1408909312,3
+tb_historico_dados_tags,tabela,tb,4498626,1327669248,15
+tb_historico_dados_vacina,tabela,tb,203763,105709568,6
+tb_historico_unificacao,tabela,tb,14974,2228224,4
+tb_importacao_bolsa_familia,tabela,tb,0,57344,10
+tb_importacao_cnes,tabela,tb,52,458752,17
+tb_imunobiologico,tabela,tb,92,98304,7
+tb_imunobiologico_fabricante,tabela,tb,606,122880,5
+tb_imunobiologico_lote,tabela,tb,99179,27516928,9
+tb_inep,tabela,tb,274302,65601536,4
+tb_integracao_horus,tabela,tb,1,24576,5
+tb_ivcf,tabela,tb,8714,1794048,18
+tb_ivcf_aplicacao,tabela,tb,195052,23535616,4
+tb_ivcf_perguntas,tabela,tb,0,40960,3
+tb_justificativa_agenda,tabela,tb,1089908,619618304,8
+tb_justificativa_prontuario,tabela,tb,1086319,409624576,6
+tb_justificativa_status_ciddao,tabela,tb,321,106496,7
+tb_lembrete,tabela,tb,5571,1769472,5
+tb_lembrete_evolucao,tabela,tb,5755,1843200,7
+tb_lista_espera,tabela,tb,2698,1769472,14
+tb_lista_espera_motivo_saida,tabela,tb,0,24576,3
+tb_lista_espera_tipo_atend,tabela,tb,0,24576,3
+tb_lista_medicamento,tabela,tb,14,24576,5
+tb_local_apl_vacina,tabela,tb,21,24576,2
+tb_local_atend,tabela,tb,15,40960,6
+tb_local_ocorrencia,tabela,tb,0,24576,3
+tb_localidade,tabela,tb,10864,4743168,10
+tb_logradouro,tabela,tb,1312022,538460160,17
+tb_lotacao,tabela,tb,12641,12517376,14
+tb_lotacao_env_unificacao_base,tabela,tb,0,8192,7
+tb_lote_transp,tabela,tb,5037,1155072,9
+tb_lote_transp_historico_exprt,tabela,tb,119,270336,5
+tb_lote_transp_item,tabela,tb,6037445,997130240,3
+tb_lote_transp_item_nodo,tabela,tb,40503992,14614872064,6
+tb_lote_transp_nodo,tabela,tb,40296,11067392,5
+tb_manifestacao_alergia,tabela,tb,28,57344,6
+tb_marcador_consumo_alimentar,tabela,tb,17761,1286144,2
+tb_mchat,tabela,tb,239,57344,6
+tb_mchat_aplicacao,tabela,tb,4920,458752,4
+tb_mchat_pergunta,tabela,tb,176,65536,3
+tb_mchat_pergunta_opcoes,tabela,tb,0,16384,3
+tb_mchat_pergunta_outros,tabela,tb,0,16384,3
+tb_medicamento,tabela,tb,175305,34676736,6
+tb_medicamento_catmat,tabela,tb,3348,9822208,10
+tb_medicamento_uso_continuo,tabela,tb,470071,102244352,4
+tb_medicao,tabela,tb,845356,390406144,32
+tb_migracao,tabela,tb,4732,1966080,14
+tb_migracao_estrutura,tabela,tb,3001,737280,11
+tb_migracao_trava,tabela,tb,1,24576,4
+tb_modelo_personalizado,tabela,tb,0,262144,6
+tb_motivo_reserva,tabela,tb,4,24576,2
+tb_nacionalidade,tabela,tb,3,24576,4
+tb_neuro_alter_fenot,tabela,tb,27437,9183232,5
+tb_neuro_alter_fenot_detalhe,tabela,tb,8,24576,2
+tb_neuro_alter_fenot_evolucao,tabela,tb,22257,6586368,5
+tb_neuro_faixa_etaria,tabela,tb,18,24576,4
+tb_neuro_fator_risco,tabela,tb,31659,10674176,5
+tb_neuro_fator_risco_detalhe,tabela,tb,10,24576,2
+tb_neuro_fator_risco_evolucao,tabela,tb,26911,7774208,5
+tb_neuro_marco,tabela,tb,138889,45195264,5
+tb_neuro_marco_detalhe,tabela,tb,75,114688,4
+tb_neuro_marco_evolucao,tabela,tb,124200,39026688,7
+tb_nodo,tabela,tb,6,24576,6
+tb_notificacao_status,tabela,tb,0,24576,7
+tb_odontograma,tabela,tb,229610,50962432,7
+tb_opcoes_result_exm_qlitativo,tabela,tb,0,32768,3
+tb_orientacao,tabela,tb,103023,55615488,4
+tb_origem,tabela,tb,4,24576,3
+tb_pais,tabela,tb,346,131072,8
+tb_parte_bucal,tabela,tb,82,81920,4
+tb_parte_bucal_cid10,tabela,tb,712,180224,3
+tb_parte_bucal_proced,tabela,tb,2342,679936,5
+tb_pedido_envio_base,tabela,tb,0,16384,9
+tb_perfil,tabela,tb,31,57344,8
+tb_perfil_recurso,tabela,tb,2115,483328,3
+tb_pergunta,tabela,tb,79,73728,6
+tb_pergunta_detalhe,tabela,tb,156,90112,5
+tb_periodo,tabela,tb,4,24576,2
+tb_periodo_ausencia,tabela,tb,0,8192,4
+tb_periograma_completo,tabela,tb,96,131072,23
+tb_periograma_simplificado,tabela,tb,1067,253952,10
+tb_pessoa_fisica_imagem,tabela,tb,0,16384,5
+tb_polo_base,tabela,tb,395,139264,25
+tb_povo_comunidade_tradicional,tabela,tb,39,81920,4
+tb_pratica_saude,tabela,tb,0,24576,3
+tb_pre_natal,tabela,tb,12394,2719744,9
+tb_principio_ativo,tabela,tb,1482,237568,5
+tb_problema,tabela,tb,308636,156246016,8
+tb_problema_evolucao,tabela,tb,679674,369262592,11
+tb_proced,tabela,tb,5289,7806976,24
+tb_proced_automatico,tabela,tb,191,57344,5
+tb_proced_exame_especifico,tabela,tb,15,24576,3
+tb_proced_filtro,tabela,tb,1591,172032,4
+tb_proced_forma_organizacional,tabela,tb,415,303104,6
+tb_proced_grupo,tabela,tb,8,24576,4
+tb_proced_nome_popular,tabela,tb,0,24576,4
+tb_proced_solicitado,tabela,tb,0,49152,9
+tb_proced_subgrupo,tabela,tb,67,81920,5
+tb_processamento_dom_cid,tabela,tb,1213204,317407232,5
+tb_processamento_hist_cds,tabela,tb,5828202,950853632,4
+tb_processamento_historico,tabela,tb,9,57344,2
+tb_processo,tabela,tb,5,24576,3
+tb_prof,tabela,tb,6577,5193728,25
+tb_prof_grupo_ativ_col,tabela,tb,25,81920,8
+tb_prof_historico_cns,tabela,tb,6977,1351680,3
+tb_prontuario,tabela,tb,237980,97517568,5
+tb_prontuario_grupo_historico,tabela,tb,260415,42713088,4
+tb_prontuario_unidade_saude,tabela,tb,2237,425984,4
+tb_publico_alvo,tabela,tb,0,24576,3
+tb_qst_associacao_pergunta,tabela,tb,3,73728,4
+tb_qst_opcao_pergunta,tabela,tb,122,57344,4
+tb_qst_opcao_tipo_pergunta,tabela,tb,17,32768,3
+tb_qst_orientacao_prof,tabela,tb,27,65536,2
+tb_qst_pergunta,tabela,tb,41,49152,3
+tb_qst_questionario,tabela,tb,3,40960,6
+tb_qst_questionario_pergunta,tabela,tb,41,57344,5
+tb_qst_questionario_respondido,tabela,tb,399,163840,4
+tb_qst_resposta,tabela,tb,5637,1630208,7
+tb_qst_tipo_questionario,tabela,tb,1,24576,2
+tb_qst_tipo_resposta,tabela,tb,4,24576,2
+tb_raca_cor,tabela,tb,6,24576,5
+tb_racionalidade_saude,tabela,tb,6,24576,2
+tb_rascunho_atend_prof,tabela,tb,289,1064960,3
+tb_recebimento_item,tabela,tb,987768,407576576,8
+tb_recebimento_lote,tabela,tb,45447,9986048,7
+tb_recebimento_validacao_erros,tabela,tb,6519,2162688,6
+tb_receita_medicamento,tabela,tb,2989230,1416101888,33
+tb_receita_tipo_frequencia,tabela,tb,3,32768,3
+tb_recurso,tabela,tb,203,106496,3
+tb_recurso_credencial_integ,tabela,tb,0,24576,2
+tb_refresh_token,tabela,tb,360,2580480,5
+tb_registro_vacinacao,tabela,tb,1664798,624640000,22
+tb_regra_vacinal_dose,tabela,tb,487,90112,6
+tb_regra_vacinal_estrategia,tabela,tb,1372,303104,9
+tb_regulacao,tabela,tb,0,65536,9
+tb_regulacao_evolucao,tabela,tb,0,32768,7
+tb_rel_fichas_config,tabela,tb,14,24576,4
+tb_relatorio_processamento,tabela,tb,8203379,2342248448,7
+tb_renda_familiar,tabela,tb,7,24576,3
+tb_report_etl_configs,tabela,tb,111,147456,2
+tb_requisicao_exame,tabela,tb,880619,292913152,8
+tb_resposta_mca,tabela,tb,181354,20316160,3
+tb_resultado_exm_qualitativo,tabela,tb,0,24576,3
+tb_retificacao_atend,tabela,tb,796,1990656,12
+tb_revisao,tabela,tb,6958427,5098323968,10
+tb_servidor_smtp,tabela,tb,3,32768,9
+tb_sessao_sincronizacao,tabela,tb,96919,28155904,10
+tb_sexo,tabela,tb,5,24576,5
+tb_sextante,tabela,tb,6,40960,2
+tb_sinan_notificacao,tabela,tb,102,73728,9
+tb_sinan_notificacao_evolucao,tabela,tb,787,278528,4
+tb_sistema_externo,tabela,tb,0,24576,11
+tb_situacao_agendado,tabela,tb,7,24576,3
+tb_situacao_coroa,tabela,tb,3,40960,3
+tb_situacao_dado_recebido,tabela,tb,7,24576,2
+tb_situacao_face,tabela,tb,23,40960,3
+tb_situacao_localidade,tabela,tb,3,24576,3
+tb_situacao_lote_transp_nodo,tabela,tb,4,24576,2
+tb_situacao_problema,tabela,tb,3,24576,2
+tb_situacao_raiz,tabela,tb,16,40960,3
+tb_status_assinatura,tabela,tb,0,24576,3
+tb_status_atend,tabela,tb,5,40960,4
+tb_status_atend_prof,tabela,tb,2,24576,2
+tb_status_cuidado_compartilhad,tabela,tb,0,24576,3
+tb_status_revisao_atend,tabela,tb,0,24576,3
+tb_substancia_cbara,tabela,tb,152,81920,6
+tb_substancia_espec_alergia,tabela,tb,4296,385024,5
+tb_subtipo_unidade_saude,tabela,tb,48,57344,4
+tb_tecido_mole,tabela,tb,8974,3031040,7
+tb_tecido_mole_lesao,tabela,tb,0,24576,3
+tb_tema_reuniao,tabela,tb,0,24576,3
+tb_tema_saude,tabela,tb,0,24576,3
+tb_terra_indigena,tabela,tb,810,122880,5
+tb_territorio_cidadao_erro,tabela,tb,2,81920,4
+tb_territorio_domicilio_erro,tabela,tb,133,122880,4
+tb_tipo_abastecimento_agua,tabela,tb,0,24576,2
+tb_tipo_acesso_domicilio,tabela,tb,0,24576,2
+tb_tipo_agendamento,tabela,tb,2,24576,3
+tb_tipo_agravo,tabela,tb,3,24576,3
+tb_tipo_area,tabela,tb,0,24576,3
+tb_tipo_atend,tabela,tb,9,32768,3
+tb_tipo_atend_prof,tabela,tb,11,24576,2
+tb_tipo_atividade,tabela,tb,0,24576,3
+tb_tipo_cfg_agenda,tabela,tb,3,24576,2
+tb_tipo_ciap,tabela,tb,7,24576,2
+tb_tipo_config_atend_domicilir,tabela,tb,2,24576,3
+tb_tipo_consulta_odonto,tabela,tb,5,32768,3
+tb_tipo_dado_transp,tabela,tb,15,24576,2
+tb_tipo_destino_lixo,tabela,tb,0,24576,2
+tb_tipo_domicilio,tabela,tb,0,24576,2
+tb_tipo_edema,tabela,tb,4,32768,3
+tb_tipo_encam_interno,tabela,tb,3,24576,2
+tb_tipo_encam_odonto,tabela,tb,18,32768,3
+tb_tipo_endereco,tabela,tb,0,24576,3
+tb_tipo_equipe,tabela,tb,107,73728,7
+tb_tipo_escoamento_sanitar,tabela,tb,0,24576,2
+tb_tipo_exame,tabela,tb,2,40960,4
+tb_tipo_fornec_odonto,tabela,tb,3,32768,3
+tb_tipo_glicemia,tabela,tb,4,24576,3
+tb_tipo_gravidez,tabela,tb,4,32768,3
+tb_tipo_localidade,tabela,tb,4,24576,4
+tb_tipo_localizacao,tabela,tb,0,24576,2
+tb_tipo_logradouro,tabela,tb,313,188416,7
+tb_tipo_material_parede,tabela,tb,0,24576,2
+tb_tipo_opcao,tabela,tb,5,24576,3
+tb_tipo_origem_dado_transp,tabela,tb,6,24576,2
+tb_tipo_origem_energia_eletric,tabela,tb,0,24576,2
+tb_tipo_paridade,tabela,tb,5,24576,3
+tb_tipo_parte_bucal,tabela,tb,4,40960,4
+tb_tipo_participacao_atend,tabela,tb,0,24576,4
+tb_tipo_parto,tabela,tb,3,24576,3
+tb_tipo_pergunta,tabela,tb,4,24576,2
+tb_tipo_posse_terra,tabela,tb,0,24576,2
+tb_tipo_reacao_alergia,tabela,tb,0,24576,4
+tb_tipo_receita,tabela,tb,5,24576,3
+tb_tipo_registro,tabela,tb,10,24576,4
+tb_tipo_registro_vacinacao,tabela,tb,2,32768,3
+tb_tipo_servico,tabela,tb,10,73728,5
+tb_tipo_situacao_moradia,tabela,tb,0,24576,2
+tb_tipo_terra,tabela,tb,0,24576,3
+tb_tipo_topico_notificacao,tabela,tb,0,40960,2
+tb_tipo_tratamento_agua,tabela,tb,0,24576,2
+tb_tipo_unidade_saude,tabela,tb,37,40960,3
+tb_titulo_patente,tabela,tb,774,155648,3
+tb_token_redefinicao_senha,tabela,tb,27,327680,3
+tb_topico_notificacao,tabela,tb,0,16384,5
+tb_uf,tabela,tb,27,40960,6
+tb_unidade_medida,tabela,tb,40,24576,5
+tb_unidade_medida_tempo,tabela,tb,5,32768,3
+tb_unidade_saude,tabela,tb,176,450560,25
+tb_unidade_saude_unif_base,tabela,tb,0,8192,4
+tb_unificacao_base,tabela,tb,0,16384,9
+tb_usuario,tabela,tb,6814,5136384,17
+tb_vacinacao,tabela,tb,822196,338427904,6
+tb_via_adm_vacina,tabela,tb,6,24576,2
+tb_videochamada,tabela,tb,0,16384,4
+tb_vinculacao_equipes,tabela,tb,34,73728,3
+tb_vinculacao_servico,tabela,tb,0,40960,4
+tb_visibilidade_lembrete,tabela,tb,2,24576,3
+tb_visita_domiciliar_acs,tabela,tb,220475,74383360,5
+tl_acesso,tabela,tl (historico Envers),15609,1851392,7
+tl_ad_cidadao,tabela,tl (historico Envers),1716,335872,24
+tl_ad_cidadao_historico,tabela,tl (historico Envers),404,98304,8
+tl_ad_questao,tabela,tl (historico Envers),10015,1531904,9
+tl_ad_resposta,tabela,tl (historico Envers),14802,1646592,6
+tl_ad_tipo_elegivel,tabela,tl (historico Envers),0,8192,5
+tl_ad_tipo_inelegivel,tabela,tl (historico Envers),0,8192,5
+tl_adm_geral,tabela,tl (historico Envers),1,24576,5
+tl_adm_municipal,tabela,tl (historico Envers),4,24576,7
+tl_adm_municipal_centralizador,tabela,tl (historico Envers),0,8192,4
+tl_agendado,tabela,tl (historico Envers),1071380,448045056,22
+tl_alergia,tabela,tl (historico Envers),195,106496,9
+tl_alergia_evolucao,tabela,tl (historico Envers),195,106496,10
+tl_antecedente,tabela,tl (historico Envers),108381,18276352,35
+tl_antecedente_ciap,tabela,tl (historico Envers),4668,761856,4
+tl_antecedente_historico,tabela,tl (historico Envers),4248,516096,4
+tl_antecedente_item,tabela,tl (historico Envers),32579,3842048,7
+tl_antecedente_tipo_item,tabela,tl (historico Envers),0,16384,5
+tl_aplicacao_medicamento,tabela,tl (historico Envers),185583,28688384,6
+tl_arcada,tabela,tl (historico Envers),0,8192,3
+tl_atend,tabela,tl (historico Envers),3925927,1328275456,24
+tl_atend_proced,tabela,tl (historico Envers),630831,162390016,8
+tl_atend_prof,tabela,tl (historico Envers),2726879,915972096,24
+tl_atend_prof_ad,tabela,tl (historico Envers),4046,901120,19
+tl_atend_prof_ad_qst,tabela,tl (historico Envers),10677,1548288,8
+tl_atend_prof_ad_tipo_inelegvl,tabela,tl (historico Envers),31,24576,4
+tl_atend_prof_conduta,tabela,tl (historico Envers),454979,103579648,4
+tl_atend_prof_odonto,tabela,tl (historico Envers),60662,7471104,5
+tl_atend_prof_odonto_tipo_encm,tabela,tl (historico Envers),62651,8593408,4
+tl_atend_prof_odonto_tipo_frnc,tabela,tl (historico Envers),13323,1531904,4
+tl_atend_prof_pic,tabela,tl (historico Envers),0,8192,4
+tl_atend_prof_pre_natal,tabela,tl (historico Envers),18571,2072576,7
+tl_atend_prof_puericultura,tabela,tl (historico Envers),9484,950272,4
+tl_atend_prof_tipo_encam_intrn,tabela,tl (historico Envers),1260071,291381248,8
+tl_atend_tipo_servico,tabela,tl (historico Envers),1467166,322207744,4
+tl_atestado,tabela,tl (historico Envers),16775,10289152,8
+tl_ativ_col_grupo,tabela,tl (historico Envers),474,155648,7
+tl_ator,tabela,tl (historico Envers),60977,5144576,3
+tl_ator_papel,tabela,tl (historico Envers),259226,29392896,7
+tl_ator_papel_perfil,tabela,tl (historico Envers),115641,11706368,4
+tl_atributo_complem,tabela,tl (historico Envers),0,8192,6
+tl_bairro,tabela,tl (historico Envers),110,57344,7
+tl_cbo_atend,tabela,tl (historico Envers),2,24576,7
+tl_cds_aleitamento_materno,tabela,tl (historico Envers),0,8192,4
+tl_cds_atend_dom_proced,tabela,tl (historico Envers),96668,13418496,4
+tl_cds_atend_dom_situacao_pres,tabela,tl (historico Envers),169576,24887296,4
+tl_cds_atend_domiciliar,tabela,tl (historico Envers),60669,19243008,18
+tl_cds_atend_individual,tabela,tl (historico Envers),453918,79962112,30
+tl_cds_atend_individual_ciap,tabela,tl (historico Envers),405640,46858240,4
+tl_cds_atend_individual_condut,tabela,tl (historico Envers),504673,55787520,4
+tl_cds_atend_individual_nasf,tabela,tl (historico Envers),56335,7831552,4
+tl_cds_atend_odont_tip_vig_buc,tabela,tl (historico Envers),348819,48758784,4
+tl_cds_atend_odonto,tabela,tl (historico Envers),349968,77357056,15
+tl_cds_atend_odonto_tipo_cnslt,tabela,tl (historico Envers),247676,30507008,4
+tl_cds_atend_odonto_tipo_encam,tabela,tl (historico Envers),361944,50397184,4
+tl_cds_atend_odonto_tipo_fornc,tabela,tl (historico Envers),154557,22650880,4
+tl_cds_ativ_col_participante,tabela,tl (historico Envers),242698,42819584,13
+tl_cds_ativ_col_pratica,tabela,tl (historico Envers),0,16384,5
+tl_cds_ativ_col_publico_alvo,tabela,tl (historico Envers),0,16384,5
+tl_cds_ativ_col_tema,tabela,tl (historico Envers),0,16384,5
+tl_cds_aval_eleg_ad_tipo_inelg,tabela,tl (historico Envers),0,40960,4
+tl_cds_aval_eleg_cds_situc_prs,tabela,tl (historico Envers),2404,270336,4
+tl_cds_aval_elegibilidade,tabela,tl (historico Envers),929,811008,55
+tl_cds_cad_domiciliar,tabela,tl (historico Envers),258855,183263232,49
+tl_cds_cad_individual,tabela,tl (historico Envers),624096,441729024,51
+tl_cds_cidadao_resposta,tabela,tl (historico Envers),13825472,2133737472,8
+tl_cds_domicilio,tabela,tl (historico Envers),170298,60194816,32
+tl_cds_domicilio_familia,tabela,tl (historico Envers),204908,51175424,12
+tl_cds_domicilio_resposta,tabela,tl (historico Envers),2914109,502939648,8
+tl_cds_ficha_atend_domiciliar,tabela,tl (historico Envers),25628,7249920,11
+tl_cds_ficha_atend_indivdl_prf,tabela,tl (historico Envers),1173,180224,4
+tl_cds_ficha_atend_individual,tabela,tl (historico Envers),136237,27418624,10
+tl_cds_ficha_atend_odonto,tabela,tl (historico Envers),64457,18972672,10
+tl_cds_ficha_atend_odonto_prof,tabela,tl (historico Envers),30353,3366912,4
+tl_cds_ficha_ativ_col,tabela,tl (historico Envers),35840,9936896,23
+tl_cds_ficha_ativ_col_pratica,tabela,tl (historico Envers),46239,5660672,4
+tl_cds_ficha_ativ_col_prof,tabela,tl (historico Envers),24635,4644864,4
+tl_cds_ficha_ativ_col_pub_alvo,tabela,tl (historico Envers),37939,4677632,4
+tl_cds_ficha_ativ_col_tema,tabela,tl (historico Envers),18139,2752512,4
+tl_cds_ficha_consumo_alimentar,tabela,tl (historico Envers),409,204800,17
+tl_cds_ficha_proced,tabela,tl (historico Envers),42607,9986048,17
+tl_cds_ficha_vacinacao,tabela,tl (historico Envers),4023,1105920,13
+tl_cds_ficha_visita_domiciliar,tabela,tl (historico Envers),460844,142974976,10
+tl_cds_ficha_zika_microcefalia,tabela,tl (historico Envers),0,8192,28
+tl_cds_pic,tabela,tl (historico Envers),0,16384,5
+tl_cds_proced,tabela,tl (historico Envers),172191,28229632,12
+tl_cds_prof,tabela,tl (historico Envers),2119,638976,8
+tl_cds_tipo_atend_nasf,tabela,tl (historico Envers),0,16384,5
+tl_cds_tipo_ativ_col,tabela,tl (historico Envers),0,16384,5
+tl_cds_tipo_conduta,tabela,tl (historico Envers),0,16384,5
+tl_cds_tipo_cuidador,tabela,tl (historico Envers),0,16384,5
+tl_cds_tipo_imovel,tabela,tl (historico Envers),0,16384,5
+tl_cds_tipo_situacao_presente,tabela,tl (historico Envers),0,16384,5
+tl_cds_tipo_vig_saude_bucal,tabela,tl (historico Envers),0,16384,5
+tl_cds_vacina,tabela,tl (historico Envers),15582,3727360,20
+tl_cds_vacinacao,tabela,tl (historico Envers),13212,2932736,16
+tl_cds_visita_dom_desfecho,tabela,tl (historico Envers),0,16384,5
+tl_cds_visita_dom_motivo,tabela,tl (historico Envers),0,16384,5
+tl_cds_visita_domiciliar,tabela,tl (historico Envers),646030,306978816,24
+tl_cfg_agenda_online_detalhe,tabela,tl (historico Envers),0,0,9
+tl_ciap_cid10,tabela,tl (historico Envers),0,8192,4
+tl_cidadao,tabela,tl (historico Envers),588317,322068480,84
+tl_cidadao_grupo,tabela,tl (historico Envers),706302,264896512,11
+tl_cidadao_grupo_ativ_col,tabela,tl (historico Envers),367,155648,9
+tl_cidadao_nucleo_familiar,tabela,tl (historico Envers),549089,98091008,13
+tl_cidadao_vinculacao_equipe,tabela,tl (historico Envers),128268,28262400,17
+tl_cns,tabela,tl (historico Envers),9040,1097728,6
+tl_compartilhamento_prontuario,tabela,tl (historico Envers),4,24576,7
+tl_complexidade,tabela,tl (historico Envers),0,8192,5
+tl_config_agenda_detalhe,tabela,tl (historico Envers),33297,3579904,8
+tl_config_agenda_fechamento,tabela,tl (historico Envers),474,139264,11
+tl_config_atencao_domiciliar,tabela,tl (historico Envers),1,24576,5
+tl_config_atend_domiciliar,tabela,tl (historico Envers),2,24576,7
+tl_configperiodo_diasemana,tabela,tl (historico Envers),0,0,4
+tl_configuracao_horario,tabela,tl (historico Envers),4,24576,15
+tl_contexto_pergunta,tabela,tl (historico Envers),0,8192,4
+tl_dente,tabela,tl (historico Envers),0,8192,5
+tl_encaminhamento,tabela,tl (historico Envers),49990,59039744,12
+tl_equipe,tabela,tl (historico Envers),1701,385024,11
+tl_evol_aval_tp_vig_saude_bucl,tabela,tl (historico Envers),62441,8527872,4
+tl_evolucao_avaliacao,tabela,tl (historico Envers),492035,179167232,5
+tl_evolucao_avaliacao_ciap_cid,tabela,tl (historico Envers),628666,151994368,8
+tl_evolucao_dente,tabela,tl (historico Envers),508549,71114752,12
+tl_evolucao_objetivo,tabela,tl (historico Envers),1064419,317571072,5
+tl_evolucao_odonto,tabela,tl (historico Envers),52023,10100736,9
+tl_evolucao_odonto_parte_bucal,tabela,tl (historico Envers),57207,6365184,4
+tl_evolucao_odonto_proced,tabela,tl (historico Envers),63088,7954432,4
+tl_evolucao_plano,tabela,tl (historico Envers),676284,222674944,4
+tl_evolucao_plano_ciap,tabela,tl (historico Envers),546730,110780416,7
+tl_evolucao_subjetivo,tabela,tl (historico Envers),1068492,378896384,5
+tl_evolucao_subjetivo_ciap,tabela,tl (historico Envers),641700,150536192,6
+tl_exame_clearance_creatina,tabela,tl (historico Envers),90,40960,5
+tl_exame_colesterol_hdl,tabela,tl (historico Envers),8904,679936,5
+tl_exame_colesterol_ldl,tabela,tl (historico Envers),8169,606208,5
+tl_exame_colesterol_total,tabela,tl (historico Envers),10775,827392,5
+tl_exame_creatina_serica,tabela,tl (historico Envers),9612,729088,5
+tl_exame_detalhe,tabela,tl (historico Envers),0,8192,10
+tl_exame_detalhe_resultado,tabela,tl (historico Envers),0,16384,8
+tl_exame_hemoglobina_glicada,tabela,tl (historico Envers),13084,1540096,5
+tl_exame_prenatal,tabela,tl (historico Envers),1727,253952,7
+tl_exame_puericultura,tabela,tl (historico Envers),55,57344,5
+tl_exame_requisitado,tabela,tl (historico Envers),1027557,204070912,15
+tl_exame_triglicerideos,tabela,tl (historico Envers),10395,770048,5
+tl_familia,tabela,tl (historico Envers),282629,72949760,21
+tl_ficha_zika_tipo_exame,tabela,tl (historico Envers),0,16384,5
+tl_forma_farmaceutica,tabela,tl (historico Envers),0,16384,6
+tl_gestor_estadual,tabela,tl (historico Envers),0,8192,4
+tl_gestor_municipal,tabela,tl (historico Envers),29,24576,4
+tl_grupo_ativ_col,tabela,tl (historico Envers),17,65536,11
+tl_grupo_ativ_col_cidadao,tabela,tl (historico Envers),555,163840,6
+tl_grupo_ativ_col_prof,tabela,tl (historico Envers),34,57344,6
+tl_grupo_especialidade,tabela,tl (historico Envers),0,16384,5
+tl_imunobiologico_lote,tabela,tl (historico Envers),13002,2048000,11
+tl_integracao_horus,tabela,tl (historico Envers),1,24576,7
+tl_justificativa_agenda,tabela,tl (historico Envers),15217,3235840,9
+tl_justificativa_prontuario,tabela,tl (historico Envers),163488,47472640,8
+tl_justificativa_status_ciddao,tabela,tl (historico Envers),321,114688,9
+tl_lembrete,tabela,tl (historico Envers),771,155648,9
+tl_lembrete_evolucao,tabela,tl (historico Envers),771,270336,9
+tl_lista_medicamento,tabela,tl (historico Envers),0,8192,6
+tl_logradouro,tabela,tl (historico Envers),0,16384,19
+tl_lotacao,tabela,tl (historico Envers),156106,24338432,16
+tl_medicamento,tabela,tl (historico Envers),400034,81657856,7
+tl_medicamento_catmat,tabela,tl (historico Envers),0,16384,12
+tl_medicamento_uso_continuo,tabela,tl (historico Envers),171919,22192128,6
+tl_medicao,tabela,tl (historico Envers),1062574,311721984,23
+tl_motivo_reserva,tabela,tl (historico Envers),0,8192,4
+tl_neuro_alter_fenot,tabela,tl (historico Envers),9194,1277952,7
+tl_neuro_alter_fenot_evolucao,tabela,tl (historico Envers),9194,1277952,7
+tl_neuro_fator_risco,tabela,tl (historico Envers),10289,1417216,7
+tl_neuro_fator_risco_evolucao,tabela,tl (historico Envers),10289,1425408,7
+tl_neuro_marco,tabela,tl (historico Envers),28335,3604480,7
+tl_neuro_marco_evolucao,tabela,tl (historico Envers),28335,4128768,9
+tl_odontograma,tabela,tl (historico Envers),60662,9199616,7
+tl_opcao_rapida_exame,tabela,tl (historico Envers),0,8192,8
+tl_orientacao,tabela,tl (historico Envers),5943,4087808,7
+tl_papel,tabela,tl (historico Envers),56594,10887168,10
+tl_parte_bucal,tabela,tl (historico Envers),0,8192,5
+tl_parte_bucal_proced,tabela,tl (historico Envers),0,8192,6
+tl_perfil,tabela,tl (historico Envers),28,24576,10
+tl_pergunta,tabela,tl (historico Envers),0,8192,8
+tl_pergunta_detalhe,tabela,tl (historico Envers),0,16384,7
+tl_pessoa_fisica_imagem,tabela,tl (historico Envers),0,16384,8
+tl_povo_comunidade_tradicional,tabela,tl (historico Envers),0,16384,5
+tl_pre_natal,tabela,tl (historico Envers),7603,1318912,11
+tl_principio_ativo,tabela,tl (historico Envers),0,8192,7
+tl_problema,tabela,tl (historico Envers),42237,6602752,11
+tl_problema_evolucao,tabela,tl (historico Envers),42237,6782976,17
+tl_proced_atributo_complem,tabela,tl (historico Envers),0,8192,6
+tl_proced_automatico,tabela,tl (historico Envers),0,8192,7
+tl_proced_cbo,tabela,tl (historico Envers),0,8192,6
+tl_proced_cds_proced,tabela,tl (historico Envers),114299,13230080,4
+tl_proced_cid10,tabela,tl (historico Envers),0,8192,7
+tl_proced_exame_detalhe,tabela,tl (historico Envers),0,8192,5
+tl_proced_exame_especifico,tabela,tl (historico Envers),0,8192,5
+tl_proced_nome_popular,tabela,tl (historico Envers),0,16384,6
+tl_proced_opcao_rapida_exame,tabela,tl (historico Envers),0,8192,5
+tl_proced_solicitado,tabela,tl (historico Envers),0,16384,11
+tl_proced_tipo_registro,tabela,tl (historico Envers),0,8192,6
+tl_prof,tabela,tl (historico Envers),6661,851968,24
+tl_prof_grupo_ativ_col,tabela,tl (historico Envers),25,65536,10
+tl_prof_municipio,tabela,tl (historico Envers),2392,286720,4
+tl_prontuario,tabela,tl (historico Envers),1301630,498278400,9
+tl_prontuario_grupo_historico,tabela,tl (historico Envers),169005,27189248,6
+tl_prontuario_unidade_saude,tabela,tl (historico Envers),2213,286720,6
+tl_qst_associacao_opcao_pergnt,tabela,tl (historico Envers),0,8192,4
+tl_qst_associacao_pergunta,tabela,tl (historico Envers),0,8192,6
+tl_qst_opcao_pergunta,tabela,tl (historico Envers),863,122880,6
+tl_qst_opcao_tipo_pergunta,tabela,tl (historico Envers),0,16384,5
+tl_qst_orientacao_prof,tabela,tl (historico Envers),0,16384,4
+tl_qst_pergunta,tabela,tl (historico Envers),0,16384,5
+tl_qst_questionario,tabela,tl (historico Envers),0,8192,8
+tl_qst_questionario_pergunta,tabela,tl (historico Envers),0,8192,7
+tl_qst_questionario_respondido,tabela,tl (historico Envers),403,98304,6
+tl_qst_resposta,tabela,tl (historico Envers),5927,1015808,9
+tl_qst_resposta_opcao_pergunta,tabela,tl (historico Envers),878,139264,4
+tl_receita,tabela,tl (historico Envers),61141,6144000,5
+tl_receita_medicamento,tabela,tl (historico Envers),477323,158810112,22
+tl_receita_tipo_frequencia,tabela,tl (historico Envers),0,16384,5
+tl_recurso,tabela,tl (historico Envers),13,32768,5
+tl_registro_vacinacao,tabela,tl (historico Envers),601467,147431424,17
+tl_regulacao,tabela,tl (historico Envers),0,0,11
+tl_regulacao_evolucao,tabela,tl (historico Envers),0,8192,9
+tl_renda_familiar,tabela,tl (historico Envers),0,8192,5
+tl_requisicao_exame,tabela,tl (historico Envers),116456,22814720,10
+tl_resultado_exm_qualitativo,tabela,tl (historico Envers),0,0,5
+tl_rl_cds_visita_dom_motivo,tabela,tl (historico Envers),1286407,274956288,4
+tl_sextante,tabela,tl (historico Envers),0,8192,4
+tl_sinan_notificacao_evolucao,tabela,tl (historico Envers),75,57344,6
+tl_situacao_coroa,tabela,tl (historico Envers),0,8192,5
+tl_situacao_face,tabela,tl (historico Envers),0,8192,5
+tl_situacao_raiz,tabela,tl (historico Envers),0,8192,5
+tl_tipo_atend_proced_automatic,tabela,tl (historico Envers),0,8192,4
+tl_tipo_consulta_odnt_prc_auto,tabela,tl (historico Envers),0,8192,4
+tl_tipo_consulta_odonto,tabela,tl (historico Envers),0,16384,5
+tl_tipo_edema,tabela,tl (historico Envers),0,16384,5
+tl_tipo_encam_odonto,tabela,tl (historico Envers),0,16384,5
+tl_tipo_encam_odonto_procd_aut,tabela,tl (historico Envers),0,8192,4
+tl_tipo_exame,tabela,tl (historico Envers),0,8192,6
+tl_tipo_fornec_odonto,tabela,tl (historico Envers),0,16384,5
+tl_tipo_gravidez,tabela,tl (historico Envers),0,16384,5
+tl_tipo_localidade,tabela,tl (historico Envers),0,8192,6
+tl_tipo_parte_bucal,tabela,tl (historico Envers),0,8192,5
+tl_tipo_perfil,tabela,tl (historico Envers),0,8192,4
+tl_tipo_pergunta,tabela,tl (historico Envers),0,8192,4
+tl_tipo_registro,tabela,tl (historico Envers),0,8192,6
+tl_tipo_servico,tabela,tl (historico Envers),0,8192,7
+tl_titulo_patente,tabela,tl (historico Envers),0,8192,5
+tl_unidade_medida,tabela,tl (historico Envers),0,8192,7
+tl_unidade_medida_tempo,tabela,tl (historico Envers),0,16384,5
+tl_unidade_saude,tabela,tl (historico Envers),4893,1089536,25
+tl_unidade_saude_complexidade,tabela,tl (historico Envers),4532,507904,4
+tl_unidade_saude_horus,tabela,tl (historico Envers),0,8192,5
+tl_unidade_saude_tipo_servico,tabela,tl (historico Envers),23552,2424832,4
+tl_usuario,tabela,tl (historico Envers),43594,9134080,11
+tl_vacinacao,tabela,tl (historico Envers),402096,70950912,9
