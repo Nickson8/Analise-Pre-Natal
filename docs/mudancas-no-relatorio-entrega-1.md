@@ -4,7 +4,7 @@ O que precisa mudar no relatório da Entrega 1 (`guidance-docs/Processamento_Ana
 
 Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta** = ainda não decidido. **Aguarda profiling** = depende de uma medição.
 
-Última atualização: 2026-11-08 (decisões do ADR 0003; atributo `desfecho` aprovado).
+Última atualização: 2026-11-14 (profiling de Gestação: ADR 0004 e 0005, regra do `desfecho`).
 
 ---
 
@@ -16,9 +16,9 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 - **Por quê:** a Gestação com aborto fica no DW, mas as análises padrão a excluem, como na Nota C3 ([ADR 0003](adr/0003-regras-das-boas-praticas-e-desvios-da-nota-c3.md)). Hoje o modelo não tem nenhum atributo que permita esse filtro. Cerca de 5% das Gestações têm código de aborto ([medição](profiling/gestacoes-com-aborto.md)), e elas quase sempre zeram em B, H e K.
 - **O que mudar:**
   - **1.4.5:** novo atributo `desfecho` com os valores "Parto", "Aborto", "Em curso" e "Não informado". A tabela bugiganga passa de 3 × 3 × 4 × 4 = 144 para 576 linhas.
-  - **1.7:** nova linha na tabela, com a regra "Derivado dos problemas/condições do prontuário com código de aborto da Nota C3 (item 24-g)". O critério exato é definido no profiling de Gestação.
+  - **1.7:** nova linha na tabela com a regra do [profiling de Gestação](profiling/gestacao.md): Desfecho com IG ≥ 22 semanas → "Parto"; código de aborto da Nota C3 (item 24-g) entre a DUM e a Data de referência + 30 dias, ou Desfecho com IG < 22 semanas → "Aborto"; sem Desfecho e DUM + 294 depois da Data de corte → "Em curso"; demais → "Não informado".
   - **Figuras 1 e 3 e lista de atributos da seção 2.1:** incluir `desfecho`.
-  - **1.5 (mediaC3, propA a propK):** dizer que, por padrão, essas medidas são calculadas excluindo as Gestações com aborto.
+  - **1.5 (mediaC3, propA a propK):** dizer que, por padrão, essas medidas são calculadas só com as Gestações "Parto" e "Não informado", excluindo as com aborto e as em curso.
 
 ### 2. Povoamento da Dimensão Tipo de Procedimento — Aguarda profiling
 
@@ -46,6 +46,12 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 | 10 | 1.4.7 (trimestres); 1.5 (`cumpreA`) | "convenção obstétrica usual" | Mantém os valores e acrescenta que a Nota C3 não define as fronteiras dos trimestres nem se "até a 12ª semana" inclui 12s6d. É uma convenção do projeto. | Pendente |
 | 11 | 1.2 (P1), parágrafo da pontuação C3 parcial | Não comparável porque só 5 de 11 práticas são modeladas | Acrescentar outros dois motivos: o denominador é outro (Gestações do município, não gestantes e puérperas por equipe, sem saídas por território ou óbito), e o backup só tem registros de São Carlos, enquanto a Nota aceita registros do país todo | Pendente |
 | 12 | Nova seção de limitações (ou 1.6) | — | Listar o que não reproduzimos da Nota: habilitação de CBO por procedimento SIGTAP, anti-HTLV fora do DW, sorologia de hepatite B 02.02.03.063-6 (fora da lista da Nota) | Pendente |
+
+| 13 | 1.1 ou 1.2 (escopo); 1.7 | Sem recorte temporal | O DW cobre as Gestações com Data de referência a partir de 2022-01-01, porque antes disso o PEC estava em implantação em São Carlos ([ADR 0004](adr/0004-periodo-de-analise-a-partir-de-2022.md)) | Pendente |
+| 14 | 1.4.7 e 1.7 (`idGestacao`) | "Copiado diretamente do campo co_seq_pre_natal" | "Copiado do campo co_unico_pre_natal (o co_seq_pre_natal do registro original). Cópias criadas pela unificação de cidadãos contam uma vez, e registros duplicados da mesma gravidez (DUMs a até 30 dias) são fundidos" ([ADR 0005](adr/0005-identidade-da-gestacao.md)) | Pendente |
+| 15 | 1.4.1 (papel da Data em FatoAcompanhamento); 1.7 (`dataKey`) | "a data do desfecho ou, enquanto não houver desfecho registrado, a data em que a gestação completa 294 dias" | "o Desfecho ou a DUM + 294 dias, o que vier primeiro". O Desfecho é registrado com atraso em cerca de 9% das Gestações (depois de 42 semanas) | Pendente |
+| 16 | 1.7 (`acompanhamento`) e nova seção de limitações | "1 por gestação acompanhada, encerrada ou em curso" | Ficam fora da carga as Gestações sem DUM (registros retroativos), com Desfecho antes da DUM e as da mesma pessoa com janelas sobrepostas e DUMs a mais de 30 dias (61 a partir de 2022) | Pendente |
+| 17 | 1.4.5 e 1.7 (`planejamento`, `risco`, `tipoGravidez`) | "convertido para Sim ou Não"; "Alto risco ou Risco habitual"; "Copiado do registro de pré-natal" | Valores vindos da cópia do cidadão ativo. `tipoGravidez` "Ignorada" vira "Não informado", e "Dupla / Gemelar" vira "Gemelar". `risco` nunca é nulo no PEC: 0 significa "não marcado como alto risco" | Pendente |
 
 ---
 

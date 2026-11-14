@@ -7,7 +7,7 @@ Data warehouse sobre a qualidade do pré-natal das gestantes atendidas pelo SUS 
 ### Gestação e indicador
 
 **Gestação**:
-Um acompanhamento de pré-natal registrado no E-SUS, identificado por `co_seq_pre_natal`; é o grão de FatoAcompanhamento.
+Um acompanhamento de pré-natal registrado no E-SUS, contado uma vez só mesmo quando o registro foi copiado pela unificação de cidadãos ou aberto duas vezes para a mesma gravidez; é o grão de FatoAcompanhamento.
 _Evitar_: pré-natal (como sinônimo do registro), gravidez, acompanhamento (como entidade)
 
 **Gestante**:
@@ -15,18 +15,23 @@ A cidadã cadastrada no E-SUS a quem pertence uma Gestação; uma mesma gestante
 _Evitar_: paciente, cidadão (quando se fala especificamente da gestante)
 
 **Desfecho**:
-O encerramento registrado de uma Gestação (parto, aborto etc.).
+O encerramento registrado de uma Gestação; a data é a do registro, que pode vir semanas depois do parto.
+
+**Tipo de Desfecho**:
+A classificação de toda Gestação em Parto, Aborto, Em curso ou Não informado.
+_Evitar_: desfecho (quando se quer dizer o tipo, não o registro)
 
 **Gestação com aborto**:
-Gestação cujo Desfecho é um aborto; continua no DW, mas fica fora das análises padrão, como na Nota C3.
+Gestação com código de aborto registrado durante ela, ou encerrada antes de 22 semanas; continua no DW, mas fica fora das análises padrão, como na Nota C3.
 _Evitar_: gestação excluída, gestação interrompida
 
 **Gestação em curso**:
-Gestação sem Desfecho registrado até a Data de corte.
-_Evitar_: gestação ativa, gestação aberta
+Gestação sem Desfecho cujo prazo de 294 dias a partir da DUM ainda não tinha terminado na Data de corte; fica fora das análises padrão, porque ainda não podia cumprir todas as boas práticas.
+_Evitar_: gestação ativa, gestação aberta, gestação sem Desfecho (uma gestação vencida sem Desfecho não está em curso)
 
 **Data de referência**:
-A data que representa a Gestação: a data do Desfecho ou, sem Desfecho, a DUM + 294 dias.
+A data em que a Gestação termina para o DW: o Desfecho ou a DUM + 294 dias, o que vier primeiro; também é o fim da janela em que os Procedimentos contam.
+_Evitar_: data do desfecho (como sinônimo)
 
 **DUM**:
 Data da última menstruação registrada no pré-natal; base de toda idade gestacional e de todo trimestre.
@@ -62,6 +67,9 @@ _Evitar_: nota C3, pontuação C3 (sem "parcial")
 **Data de corte**:
 O último instante coberto pelo backup do E-SUS; todo "hoje" do DW é a Data de corte.
 _Evitar_: data atual, data da carga
+
+**Período de análise**:
+As Gestações com Data de referência a partir de 1º de janeiro de 2022; antes disso o PEC ainda estava sendo implantado em São Carlos.
 
 **Staging**:
 O banco local com o recorte extraído das fontes, de onde o ETL lê; o E-SUS de origem nunca é lido pelo ETL diretamente.

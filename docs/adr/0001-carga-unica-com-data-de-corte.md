@@ -4,5 +4,5 @@ O E-SUS a que temos acesso é um backup de maio de 2026 (Data de corte 2026-05-1
 
 ## Consequências
 
-- Gestações com DUM próxima da Data de corte ficam truncadas: por exemplo, a boa prática H vale 0 porque o 3º trimestre ainda não chegou, não por falha. As análises precisam separar essas gestações das encerradas.
+- Gestações com DUM próxima da Data de corte ficam truncadas: por exemplo, a boa prática H vale 0 porque o 3º trimestre ainda não chegou, não por falha. As análises precisam separar essas gestações das encerradas: elas recebem `desfecho` = "Em curso" e ficam fora das análises padrão (ADR 0003).
 - O quadrimestre que contém a Data de corte fica incompleto: o de maio a agosto de 2026 tem só 12 dias de dados.
