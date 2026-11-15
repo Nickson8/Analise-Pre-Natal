@@ -59,6 +59,14 @@ _Evitar_: consulta odontológica (exclui o procedimento), atendimento odontológ
 Exame cujo resultado foi registrado como avaliado em um atendimento; um exame apenas solicitado não conta para as boas práticas.
 _Evitar_: exame realizado, exame solicitado (como sinônimo)
 
+**Teste rápido**:
+Teste de sífilis, HIV ou hepatite B/C feito e lido no próprio atendimento, sem laboratório; conta para as boas práticas na data em que foi registrado.
+_Evitar_: exame (como sinônimo), TR
+
+**Exame laboratorial**:
+Exame de sífilis, HIV ou hepatite B/C processado em laboratório; só conta para as boas práticas como Exame avaliado, na data da avaliação.
+_Evitar_: exame (sem qualificação), sorologia (como termo geral)
+
 **Trimestre**:
 Faixa da idade gestacional na data do registro, contada a partir da DUM: 1º até 13 semanas e 6 dias, 2º de 14 a 27 semanas e 6 dias, 3º a partir de 28 semanas; convenção do projeto, já que a Nota C3 não a define.
 
