@@ -37,7 +37,7 @@ _Evitar_: data do desfecho (como sinônimo)
 Data da última menstruação registrada no pré-natal; base de toda idade gestacional e de todo trimestre.
 
 **Procedimento**:
-Uma ocorrência que conta para as boas práticas modeladas: Consulta de pré-natal, teste rápido realizado ou Exame avaliado de sífilis, HIV, hepatite B ou C, ou atividade em saúde bucal (cirurgião-dentista ou técnico/auxiliar de saúde bucal); é o grão de FatoProcedimento.
+Uma ocorrência que conta para as boas práticas modeladas: Consulta de pré-natal, teste rápido realizado ou Exame avaliado de sífilis, HIV, hepatite B ou C, ou Atividade em saúde bucal; é o grão de FatoProcedimento.
 _Evitar_: atendimento (um atendimento pode conter vários Procedimentos ou nenhum)
 
 **Boa prática**:
@@ -48,8 +48,12 @@ A Nota Metodológica C3 que define o indicador e suas boas práticas, na versão
 _Evitar_: nota técnica, ficha do indicador
 
 **Consulta de pré-natal**:
-Atendimento individual (presencial, domiciliar ou remoto) por médico ou enfermeiro com problema/condição de gestação registrado; um registro só com o código de procedimento de consulta não é uma Consulta de pré-natal.
+Dia em que a gestante teve atendimento individual presencial (na unidade ou no domicílio) por médico ou enfermeiro de equipe eSF ou eAP, com problema/condição de gestação registrado; vários atendimentos no mesmo dia são uma Consulta de pré-natal só, e um registro só com o código de procedimento de consulta não é Consulta de pré-natal. Consultas remotas não são carregadas.
 _Evitar_: atendimento (genérico), consulta (sem qualificação)
+
+**Atividade em saúde bucal**:
+Atendimento odontológico individual presencial ou procedimento individual feito por cirurgião-dentista ou técnico/auxiliar de saúde bucal, durante a Gestação; escuta inicial e atividade coletiva não contam.
+_Evitar_: consulta odontológica (exclui o procedimento), atendimento odontológico (como sinônimo)
 
 **Exame avaliado**:
 Exame cujo resultado foi registrado como avaliado em um atendimento; um exame apenas solicitado não conta para as boas práticas.

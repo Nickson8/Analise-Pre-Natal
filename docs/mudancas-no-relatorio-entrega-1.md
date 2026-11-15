@@ -4,7 +4,7 @@ O que precisa mudar no relatório da Entrega 1 (`guidance-docs/Processamento_Ana
 
 Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta** = ainda não decidido. **Aguarda profiling** = depende de uma medição.
 
-Última atualização: 2026-11-14 (profiling de Gestação: ADR 0004 e 0005, regra do `desfecho`).
+Última atualização: 2026-11-15 (profiling de consultas e saúde bucal: itens 2, 5 a 8, 12, 18 e 19).
 
 ---
 
@@ -24,11 +24,11 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 
 - **Por quê:** o relatório trata todo Procedimento como um código do cadastro de procedimentos (SIGTAP). Pelas regras decididas, isso só vale para os testes e exames:
   - **Consulta de pré-natal** é um atendimento individual com CIAP/CID de gestação. Não tem código SIGTAP próprio.
-  - **Saúde bucal (K)** vem de três origens: atendimento odontológico individual, qualquer procedimento feito por profissional de saúde bucal e atividade coletiva. Não existe uma lista fechada de códigos.
+  - **Atividade em saúde bucal (K)** vem de duas origens: atendimento odontológico individual e qualquer procedimento individual feito por profissional de saúde bucal. A atividade coletiva ficou fora ([profiling](profiling/consultas-bucal.md)). Não existe uma lista fechada de códigos.
 - **O que mudar:**
-  - **1.4.6 e 1.7 (`codigo`, `descricao`, `categoria`):** trocar "copiado do cadastro de procedimentos" por uma regra que cubra os membros que não são SIGTAP. Por exemplo: um membro "Consulta de pré-natal" e membros por origem em K, com códigos SIGTAP só para exames.
+  - **1.4.6 e 1.7 (`codigo`, `descricao`, `categoria`):** trocar "copiado do cadastro de procedimentos" por uma regra que cubra os membros que não são SIGTAP: "Consulta de pré-natal" e "Atividade em saúde bucal", com códigos SIGTAP só para exames.
   - **1.4.6 (`agravo`):** os exames são só os da lista da Nota, sem o anti-HTLV.
-  - Os profilings "Consultas e saúde bucal" e "Especificação fonte→alvo" definem a forma final.
+  - O profiling de consultas e saúde bucal já definiu os membros sem SIGTAP. A forma final da dimensão sai da "Especificação fonte→alvo", junto com os exames.
 
 ---
 
@@ -38,20 +38,22 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 |---|---|---|---|---|
 | 3 | Tabela 1 (G, H); 1.3.2; 1.5 e 1.7 (`cumpreG`, `cumpreH`) | "testes rápidos ou exames" | "testes rápidos realizados ou **exames avaliados**". Exame só solicitado não conta. | Pendente |
 | 4 | 1.2 (P2), profissionais considerados | Consultas por médico ou enfermeiro, saúde bucal por cirurgião-dentista ou técnico de saúde bucal | Exames: médico, enfermeiro, **farmacêutico** e **técnico/auxiliar de enfermagem** (inclui TACS). Saúde bucal: cirurgião-dentista ou **técnico/auxiliar** de saúde bucal. | Pendente |
-| 5 | 1.2 (P2), 1.5 e 1.7 (`qtdConsultas`) | "consultas registradas por médico ou enfermeiro" | Consulta de pré-natal = atendimento individual por médico ou enfermeiro com problema/condição de gestação (CIAP-2/CID-10). Um registro só com o código de procedimento de consulta não conta. | Pendente |
-| 6 | 1.2 (P2), 1.5 e 1.7 (`qtdConsultas`, `cumpreK`) | Sem restrição de equipe | Consultas e saúde bucal só contam se o profissional estiver em equipe eSF ou eAP | Aguarda profiling (o banco guarda o tipo de equipe?) |
-| 7 | 1.5 e 1.7 (`qtdConsultas`) | Conta todas as consultas | Talvez limitar a uma consulta por Gestante por dia | Aguarda profiling (volume de duplicatas) |
-| 8 | Tabela 1 (K); 1.2 (P2); 1.7 (`cumpreK`) | "atividade em saúde bucal" | Inclui atividades coletivas de saúde bucal em que a gestante participou | Aguarda profiling (participantes identificáveis?) |
+| 5 | 1.2 (P2), 1.5 e 1.7 (`qtdConsultas`) | "consultas registradas por médico ou enfermeiro" | Consulta de pré-natal = atendimento individual **presencial** por médico ou enfermeiro com problema/condição de gestação (CIAP-2/CID-10). Um registro só com o código de procedimento de consulta não conta. | Pendente |
+| 6 | 1.2 (P2), 1.5 e 1.7 (`qtdConsultas`, `cumpreK`) | Sem restrição de equipe | Consultas só contam se o atendimento for de equipe eSF ou eAP. Saúde bucal conta em eSF, eAP ou **eSB** (desvio da Nota: em São Carlos, os profissionais de saúde bucal estão em eSB) | Pendente |
+| 7 | 1.5 e 1.7 (`qtdConsultas`, `cumpreB`) | Conta todas as consultas | Conta **dias com consulta**: no máximo uma Consulta de pré-natal por Gestação por dia (8,3% das consultas caem em dias repetidos, a maioria médico + enfermeiro) | Pendente |
+| 8 | Tabela 1 (K); 1.2 (P2); 1.7 (`cumpreK`) | "atividade em saúde bucal" | Atendimento odontológico individual presencial ou procedimento individual por cirurgião-dentista ou técnico/auxiliar de saúde bucal. Não contam a escuta inicial nem a atividade coletiva (só 14 Gestações aparecem como participantes) | Pendente |
 | 9 | 1.4.1 (papel da Data em FatoProcedimento); 1.4.7 | "data em que o procedimento foi realizado" | Para exames avaliados, a data é a do **registro da avaliação**, não a da coleta | Pendente |
 | 10 | 1.4.7 (trimestres); 1.5 (`cumpreA`) | "convenção obstétrica usual" | Mantém os valores e acrescenta que a Nota C3 não define as fronteiras dos trimestres nem se "até a 12ª semana" inclui 12s6d. É uma convenção do projeto. | Pendente |
 | 11 | 1.2 (P1), parágrafo da pontuação C3 parcial | Não comparável porque só 5 de 11 práticas são modeladas | Acrescentar outros dois motivos: o denominador é outro (Gestações do município, não gestantes e puérperas por equipe, sem saídas por território ou óbito), e o backup só tem registros de São Carlos, enquanto a Nota aceita registros do país todo | Pendente |
-| 12 | Nova seção de limitações (ou 1.6) | — | Listar o que não reproduzimos da Nota: habilitação de CBO por procedimento SIGTAP, anti-HTLV fora do DW, sorologia de hepatite B 02.02.03.063-6 (fora da lista da Nota) | Pendente |
+| 12 | Nova seção de limitações (ou 1.6) | — | Listar o que não reproduzimos da Nota: habilitação de CBO por procedimento SIGTAP, anti-HTLV fora do DW, sorologia de hepatite B 02.02.03.063-6 (fora da lista da Nota), consultas e atividades remotas, atividade coletiva de saúde bucal, eSB aceita em K | Pendente |
 
 | 13 | 1.1 ou 1.2 (escopo); 1.7 | Sem recorte temporal | O DW cobre as Gestações com Data de referência a partir de 2022-01-01, porque antes disso o PEC estava em implantação em São Carlos ([ADR 0004](adr/0004-periodo-de-analise-a-partir-de-2022.md)) | Pendente |
 | 14 | 1.4.7 e 1.7 (`idGestacao`) | "Copiado diretamente do campo co_seq_pre_natal" | "Copiado do campo co_unico_pre_natal (o co_seq_pre_natal do registro original). Cópias criadas pela unificação de cidadãos contam uma vez, e registros duplicados da mesma gravidez (DUMs a até 30 dias) são fundidos" ([ADR 0005](adr/0005-identidade-da-gestacao.md)) | Pendente |
 | 15 | 1.4.1 (papel da Data em FatoAcompanhamento); 1.7 (`dataKey`) | "a data do desfecho ou, enquanto não houver desfecho registrado, a data em que a gestação completa 294 dias" | "o Desfecho ou a DUM + 294 dias, o que vier primeiro". O Desfecho é registrado com atraso em cerca de 9% das Gestações (depois de 42 semanas) | Pendente |
 | 16 | 1.7 (`acompanhamento`) e nova seção de limitações | "1 por gestação acompanhada, encerrada ou em curso" | Ficam fora da carga as Gestações sem DUM (registros retroativos), com Desfecho antes da DUM e as da mesma pessoa com janelas sobrepostas e DUMs a mais de 30 dias (61 a partir de 2022) | Pendente |
 | 17 | 1.4.5 e 1.7 (`planejamento`, `risco`, `tipoGravidez`) | "convertido para Sim ou Não"; "Alto risco ou Risco habitual"; "Copiado do registro de pré-natal" | Valores vindos da cópia do cidadão ativo. `tipoGravidez` "Ignorada" vira "Não informado", e "Dupla / Gemelar" vira "Gemelar". `risco` nunca é nulo no PEC: 0 significa "não marcado como alto risco" | Pendente |
+| 18 | 1.2 (P2), Tabela 1 (A, B, K), 1.7 | "consultas presenciais ou remotas" (texto da Nota) | O DW só carrega atendimentos **presenciais**. As remotas são ~0,2% das consultas de pré-natal e ficam fora para simplificar o ETL ([profiling](profiling/consultas-bucal.md)) | Pendente |
+| 19 | 1.7 (FatoProcedimento: ligação com a Gestação) | Não diz como o Procedimento chega à Gestação | Pela Gestante (todos os prontuários unificados dela) e pela data, entre a DUM e a Data de referência. Não há chave direta entre o atendimento e o pré-natal para todos os casos | Pendente |
 
 ---
 
