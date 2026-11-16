@@ -4,7 +4,7 @@ O que precisa mudar no relatório da Entrega 1 (`guidance-docs/Processamento_Ana
 
 Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta** = ainda não decidido. **Aguarda profiling** = depende de uma medição.
 
-Última atualização: 2026-11-15 (profiling de exames: itens 2, 3, 9, 12, 18 e 20; antes, profiling de consultas e saúde bucal: itens 2, 5 a 8, 12, 18 e 19).
+Última atualização: 2026-11-15 (profiling de Gestante: itens 3 da estrutura, 12, 21 e 22; antes, profiling de exames: itens 2, 3, 9, 12, 18 e 20, e profiling de consultas e saúde bucal: itens 2, 5 a 8, 12, 18 e 19).
 
 ---
 
@@ -32,6 +32,15 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
   - **Exames (decidido no [profiling de exames](profiling/exames.md)):** 21 membros, um por SIGTAP da lista da Nota sem o anti-HTLV. Os códigos AB (ABEX018/019, ABPG023 a 026) apontam para o membro do SIGTAP equivalente. `boaPratica` = "G e H" para sífilis e HIV, "G" para as hepatites. A `categoria` muda (item 20).
   - A forma final da dimensão sai da "Especificação fonte→alvo".
 
+### 3. Dimensão Escolaridade: `escolaridade` ≤ `nivelEnsino`, `modalidade`, sem `concluido` — Pendente
+
+- **Decisão:** aprovado em 2026-11-15 ([ADR 0006](adr/0006-dimensao-escolaridade-a-partir-da-lista-do-e-sus.md)).
+- **Por quê:** o E-SUS não tem nível, modalidade e conclusão separados. Ele guarda um código só, de uma lista de 15 valores ("Ensino Fundamental 5ª a 8ª séries", "Ensino Médio EJA (Supletivo)"…). A conclusão só é conhecida no Ensino Fundamental ([profiling](profiling/gestante.md)).
+- **O que mudar:**
+  - **1.4.2:** novo atributo `escolaridade` (descrição do E-SUS ou "Não informado"), hierarquia `escolaridade` ≤ `nivelEnsino` (Nenhum, Fundamental, Médio, Superior, Não informado), `modalidade` (Regular, Especial, EJA, Não se aplica, Não informado). Tirar `concluido` e o parágrafo "Relacionamento entre atributos" que fala dele.
+  - **1.7:** `escolaridade` copiado do cadastro do cidadão; `nivelEnsino` e `modalidade` derivados por tabela de-para (em `docs/profiling/gestante.md`); Creche, Pré-escola e Classe Alfabetizada → "Não informado". Tirar a linha de `concluido`.
+  - **Figuras e lista de atributos da seção 2.1:** trocar `concluido` por `escolaridade`.
+
 ---
 
 ## Mudanças de regra e de texto (sem mudar a estrutura)
@@ -47,7 +56,7 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 | 9 | 1.4.1 (papel da Data em FatoProcedimento); 1.4.7 | "data em que o procedimento foi realizado" | Para exames avaliados, a data é a do **registro da avaliação**, não a da coleta (a avaliação vem em mediana 17 dias depois; pela coleta, G teria +217 Gestações e H −99, [profiling](profiling/exames.md)) | Pendente |
 | 10 | 1.4.7 (trimestres); 1.5 (`cumpreA`) | "convenção obstétrica usual" | Mantém os valores e acrescenta que a Nota C3 não define as fronteiras dos trimestres nem se "até a 12ª semana" inclui 12s6d. É uma convenção do projeto. | Pendente |
 | 11 | 1.2 (P1), parágrafo da pontuação C3 parcial | Não comparável porque só 5 de 11 práticas são modeladas | Acrescentar outros dois motivos: o denominador é outro (Gestações do município, não gestantes e puérperas por equipe, sem saídas por território ou óbito), e o backup só tem registros de São Carlos, enquanto a Nota aceita registros do país todo | Pendente |
-| 12 | Nova seção de limitações (ou 1.6) | — | Listar o que não reproduzimos da Nota: habilitação de CBO por procedimento SIGTAP, anti-HTLV fora do DW, sorologia de hepatite B 02.02.03.063-6 (fora da lista da Nota), códigos SIGTAP de 2024 para gestante que a lista da Nota não cita (+14 Gestações em G), consultas e atividades remotas, atividade coletiva de saúde bucal, eSB aceita em K | Pendente |
+| 12 | Nova seção de limitações (ou 1.6) | — | Listar o que não reproduzimos da Nota: habilitação de CBO por procedimento SIGTAP, anti-HTLV fora do DW, sorologia de hepatite B 02.02.03.063-6 (fora da lista da Nota), códigos SIGTAP de 2024 para gestante que a lista da Nota não cita (+14 Gestações em G), consultas e atividades remotas, atividade coletiva de saúde bucal, eSB aceita em K. Também: escolaridade nula em 46,6% das Gestações (a análise P3 fica restrita às demais) | Pendente |
 
 | 13 | 1.1 ou 1.2 (escopo); 1.7 | Sem recorte temporal | O DW cobre as Gestações com Data de referência a partir de 2022-01-01, porque antes disso o PEC estava em implantação em São Carlos ([ADR 0004](adr/0004-periodo-de-analise-a-partir-de-2022.md)) | Pendente |
 | 14 | 1.4.7 e 1.7 (`idGestacao`) | "Copiado diretamente do campo co_seq_pre_natal" | "Copiado do campo co_unico_pre_natal (o co_seq_pre_natal do registro original). Cópias criadas pela unificação de cidadãos contam uma vez, e registros duplicados da mesma gravidez (DUMs a até 30 dias) são fundidos" ([ADR 0005](adr/0005-identidade-da-gestacao.md)) | Pendente |
@@ -57,9 +66,11 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 | 18 | 1.2 (P2), Tabela 1 (A, B, K), 1.7 | "consultas presenciais ou remotas" (texto da Nota) | O DW só carrega atendimentos **presenciais**, inclusive para exames avaliados (G/H). As remotas são ~0,2% das consultas de pré-natal e ficam fora para simplificar o ETL ([profiling](profiling/consultas-bucal.md)); em G/H mudam 1 Gestação | Pendente |
 | 19 | 1.7 (FatoProcedimento: ligação com a Gestação) | Não diz como o Procedimento chega à Gestação | Pela Gestante (todos os prontuários unificados dela) e pela data, entre a DUM e a Data de referência. Não há chave direta entre o atendimento e o pré-natal para todos os casos | Pendente |
 | 20 | 1.4.6 (`categoria`) e 1.7 | Consulta de pré-natal, Exame ou Saúde bucal | Consulta de pré-natal, **Teste rápido**, **Exame laboratorial** ou Saúde bucal. A categoria sai do grupo SIGTAP (02.14 = teste rápido; 02.02 e 02.13 = laboratorial). Também em 1.7, para exames: **um Procedimento por Gestação, SIGTAP e dia** (o mesmo teste costuma vir em duas fichas, 29% dos registros) ([profiling](profiling/exames.md)) | Pendente |
+| 21 | 1.4.3 e 1.7 (`cep`, `bairro`, `regiao`) | "último endereço do cadastro da gestante no E-SUS registrado até a data de referência"; membros "Não informado" e "Não mapeado" | Mantém a regra e diz de onde vem: o cadastro só guarda o endereço atual, e o endereço na Data de referência é lido da **auditoria do cadastro** (`ta_cidadao`), com o atual quando não há registro anterior (4,1%). Em 19,3% das Gestações o bairro na Data de referência difere do atual. Novo membro **"Outro município"** (bairro e região) para residência fora de São Carlos (0,5%) ([profiling](profiling/gestante.md)) | Pendente |
+| 22 | 1.7 (`idadeDesfecho`, `faixaEtaria`) | "Não informado" quando a data de nascimento é ausente | Também quando a idade na Data de referência fica fora de 10 a 55 anos (3 Gestações; a data de nascimento nunca é ausente) | Pendente |
 
 ---
 
 ## O que não muda
 
-Os grãos, as duas tabelas de fatos, as dimensões Data, Escolaridade, Localidade Residencial e Unidade, as dimensões degeneradas e as consultas da seção 3. A referência [2] já aponta para a versão vigente da Nota C3 (SEI 0054619475), a mesma que a prefeitura passou.
+Os grãos, as duas tabelas de fatos, as dimensões Data, Localidade Residencial (só ganha o membro "Outro município") e Unidade, as dimensões degeneradas e as consultas da seção 3. A referência [2] já aponta para a versão vigente da Nota C3 (SEI 0054619475), a mesma que a prefeitura passou.

@@ -33,6 +33,10 @@ _Evitar_: gestação ativa, gestação aberta, gestação sem Desfecho (uma gest
 A data em que a Gestação termina para o DW: o Desfecho ou a DUM + 294 dias, o que vier primeiro; também é o fim da janela em que os Procedimentos contam.
 _Evitar_: data do desfecho (como sinônimo)
 
+**Residência da Gestação**:
+O endereço que estava no cadastro da Gestante na Data de referência; todos os Procedimentos da Gestação são associados a essa mesma residência, mesmo que a gestante tenha se mudado depois.
+_Evitar_: endereço atual, endereço da gestante (sem data)
+
 **DUM**:
 Data da última menstruação registrada no pré-natal; base de toda idade gestacional e de todo trimestre.
 
