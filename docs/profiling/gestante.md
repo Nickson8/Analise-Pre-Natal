@@ -74,7 +74,7 @@ Para os códigos 1 a 3, `escolaridade` também vira "Não informado". O código 
 
 1. **Linha vigente:** a última linha de `ta_cidadao` do cidadão ativo com `co_tipo_auditoria` em ('I', 'U') e `dt_auditoria::date` ≤ Data de referência, com desempate pelo maior `co_seq_tacidadao`. Sem essa linha, `tb_cidadao`. `no_bairro`, `ds_cep` e `co_localidade_endereco` saem da mesma linha.
 2. **Município:** `co_localidade_endereco` diferente de 10057 (São Carlos) e não nulo → `bairro` = `regiao` = "Outro município". Nulo → tratado como São Carlos.
-3. **`bairro`:** `no_bairro` normalizado (maiúsculas, sem acento, sequências de caracteres que não são letras ou dígitos trocadas por um espaço, sem espaços nas pontas). Vazio → "Não informado" (e `regiao` "Não informado"). A grafia final e o casamento com a Região Cidadã saem do ticket "Normalização de bairros entre fontes".
+3. **`bairro`:** `no_bairro` normalizado (maiúsculas, sem acento, sequências de caracteres que não são letras ou dígitos trocadas por um espaço, sem espaços nas pontas). Vazio → "Não informado" (e `regiao` "Não informado"). A grafia final e a `regiao` seguem as regras do [profiling de bairros](bairros.md).
 4. **`cep`:** só os dígitos de `ds_cep`; vazio → "Não informado".
 
 ## Para o ETL

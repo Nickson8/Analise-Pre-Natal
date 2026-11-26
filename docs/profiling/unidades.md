@@ -7,7 +7,7 @@ Medido em 2026-11-15 a 2026-11-26 no backup do E-SUS (PEC 5.4.36, Data de corte 
 - **39 unidades** aparecem nos Procedimentos: 35 UBS/USF (tipo CNES 02), o Ambulatório Materno Infantil Intermediário (431 exames), o Centro de Atendimento a Infecções Crônicas (63), o CAPS AD (7) e o Centro Municipal de Especialidades (3). As quatro últimas só têm exames.
 - **Unidade nunca nula** nos Procedimentos aceitos. A unidade sai de `co_dim_unidade_saude_1` (atendimento individual, odonto, procedimentos do atendimento individual) e de `co_dim_unidade_saude` (Ficha de Procedimentos), via `tb_dim_unidade_saude.nu_cnes`.
 - **Os 39 CNES casam com o CNES de São Carlos** depois de `lpad` para 7 dígitos. Só a UBS Faga está desativada (inativa no PEC e motivo de desativação 10 no CNES), com 21 Consultas de pré-natal no período.
-- **Fontes:** `codigoCNES`, `nome` e `tipoUnidade` do E-SUS. CEP, rua, número e bairro do CNES, como no modelo da Entrega 1. O bairro é completado pelo E-SUS quando o CNES o cortou em 20 caracteres.
+- **Fontes:** `codigoCNES`, `nome` e `tipoUnidade` do E-SUS. CEP, rua, número e bairro do CNES, como no modelo da Entrega 1. O bairro cortado em 20 caracteres pelo CNES é completado pelo de-para de bairros ([profiling de bairros](bairros.md)), já que o E-SUS guarda o mesmo nome cortado.
 - **`tipoUnidade`:** o tipo do CNES/PEC não separa UBS de USF, então a regra usa o prefixo do nome ([ADR 0007](../adr/0007-dimensao-unidade-tipo-e-bairro.md)).
 
 ## Problemas dos dados e como lidamos com eles
@@ -15,7 +15,7 @@ Medido em 2026-11-15 a 2026-11-26 no backup do E-SUS (PEC 5.4.36, Data de corte 
 | # | Problema | Volume | Como lidamos | Onde está decidido |
 |---|---|---|---|---|
 | 1 | **O tipo do CNES não separa UBS de USF**: as 35 unidades básicas são todas "Centro de Saúde/Unidade Básica" (02), no CNES e no PEC | 35 de 39 unidades | `tipoUnidade` = "UBS" ou "USF" pelo prefixo do nome no E-SUS. Conferido pelos tipos de equipe ativas: as 11 "UBS" ativas têm eAP (76), e as 23 "USF" têm eSF (70), sem exceção. A UBS Faga não tem equipe ativa. As demais unidades recebem a descrição do tipo CNES | Q2, [ADR 0007](../adr/0007-dimensao-unidade-tipo-e-bairro.md) |
-| 2 | **Bairro cortado em 20 caracteres no CNES** ("CONJUNTO HABITACIONA", "JARDIM CRUZEIRO DO S", "RESIDENCIAL ASTOLPHO", "RES DEP JOSE ZAVAGLI", "JARDIM SANTA MARIA I") | 7 de 39 unidades | Quando o `NO_BAIRRO` do CNES tem 20 caracteres e o bairro do E-SUS (`tb_unidade_saude.no_bairro`), normalizado, começa com ele, vale o do E-SUS. Caso contrário, vale o do CNES | Q7, [ADR 0007](../adr/0007-dimensao-unidade-tipo-e-bairro.md) |
+| 2 | **Bairro cortado em 20 caracteres no CNES** ("CONJUNTO HABITACIONA", "JARDIM CRUZEIRO DO S", "RESIDENCIAL ASTOLPHO", "RES DEP JOSE ZAVAGLI", "JARDIM SANTA MARIA I") | 7 de 39 unidades | Completado pelo de-para de bairros (`data/referencia/bairros.csv`). O E-SUS guarda o mesmo nome cortado, então a regra inicial (completar pelo E-SUS) foi descartada ([profiling de bairros](bairros.md), problema 7) | Q7, [ADR 0007](../adr/0007-dimensao-unidade-tipo-e-bairro.md) revisado, [ADR 0010](../adr/0010-bairros-por-de-para-manual.md) |
 | 3 | **Unidade da primeira consulta inexistente**: Gestação sem nenhuma Consulta de pré-natal | cerca de 31 Gestações (0,4%) | Membro "Não informado" da Dimensão Unidade em FatoAcompanhamento | Q4 |
 | 4 | **Mais de uma unidade no mesmo dia**, sem hora nos fatos | 12 Gestações com empate no 1º dia de consulta; 41 (Gestação, dia) de consulta; 4 (Gestação, SIGTAP, dia) de exame | Uma regra só: atendimento individual antes da Ficha de Procedimentos e, na mesma fonte, o menor id do fato (o primeiro gravado) | Q5 |
 | 5 | **Número "S/N"** | 4 unidades (iguais no CNES e no PEC) | `NU_ENDERECO` do CNES já vem "S/N"; vazio também vira "S/N" | modelo (1.4.4) |
@@ -39,7 +39,7 @@ Por unidade ([27](unidades/27-unidades-dos-procedimentos.md)): dias de Consulta 
 3. **`nome`:** `tb_unidade_saude.no_unidade_saude` (casada pelo CNES), como está no E-SUS.
 4. **`tipoUnidade`:** `no_unidade_saude` começando com "UBS" → "UBS"; com "USF" → "USF"; senão, a descrição do `TP_UNIDADE` do CNES (`tipos-unidade-202609.csv`) em forma legível ("Clínica/Centro de especialidade", "Centro de atenção psicossocial", "Policlínica").
 5. **`cepUnidade`, `ruaUnidade`, `numeroUnidade`:** `CO_CEP`, `NO_LOGRADOURO` e `NU_ENDERECO` do CNES 202609. Número vazio → "S/N".
-6. **`bairroUnidade`:** `NO_BAIRRO` do CNES, ou o bairro do E-SUS quando o do CNES está cortado (problema 2). A grafia canônica e a `regiaoUnidade` saem do ticket "Normalização de bairros entre fontes".
+6. **`bairroUnidade`** e **`regiaoUnidade`:** `NO_BAIRRO` do CNES pelo de-para de bairros, e os distritos pelo CEP. Ver as regras do [profiling de bairros](bairros.md).
 7. **Sem par no CNES:** problema 8.
 
 ### Unidade nos fatos

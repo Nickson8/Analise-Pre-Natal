@@ -94,6 +94,10 @@ _Evitar_: cópia, dump (como nome da camada)
 **Região Cidadã**:
 A divisão oficial de São Carlos em regiões, cada uma um conjunto de bairros, conforme o Relatório Anual da Prefeitura.
 
+**Não mapeado**:
+Região de um bairro informado que não tem correspondência comprovada com nenhuma região da Região Cidadã, como a área rural fora dos distritos; é diferente de "Não informado", que é o bairro ausente.
+_Evitar_: sem região, desconhecido
+
 **Unidade de saúde**:
 Estabelecimento de saúde, identificado pelo código CNES, em que um Procedimento foi realizado. A unidade de uma Gestação é a da sua primeira Consulta de pré-natal.
 _Evitar_: posto, estabelecimento (como nome do conceito), unidade (sem qualificação, quando ambíguo)
