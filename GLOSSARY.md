@@ -93,3 +93,14 @@ _Evitar_: cópia, dump (como nome da camada)
 
 **Região Cidadã**:
 A divisão oficial de São Carlos em regiões, cada uma um conjunto de bairros, conforme o Relatório Anual da Prefeitura.
+
+**Unidade de saúde**:
+Estabelecimento de saúde, identificado pelo código CNES, em que um Procedimento foi realizado. A unidade de uma Gestação é a da sua primeira Consulta de pré-natal.
+_Evitar_: posto, estabelecimento (como nome do conceito), unidade (sem qualificação, quando ambíguo)
+
+**UBS**:
+Unidade de saúde básica do modelo tradicional, atendida por equipes de Atenção Primária (eAP).
+
+**USF**:
+Unidade de saúde básica da Estratégia Saúde da Família, atendida por equipes de Saúde da Família (eSF).
+_Evitar_: tratar UBS e USF como sinônimos; o tipo cadastrado no CNES não as distingue

@@ -4,7 +4,7 @@ O que precisa mudar no relatório da Entrega 1 (`guidance-docs/Processamento_Ana
 
 Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta** = ainda não decidido. **Aguarda profiling** = depende de uma medição.
 
-Última atualização: 2026-11-15 (profiling de Gestante: itens 3 da estrutura, 12, 21 e 22; antes, profiling de exames: itens 2, 3, 9, 12, 18 e 20, e profiling de consultas e saúde bucal: itens 2, 5 a 8, 12, 18 e 19).
+Última atualização: 2026-11-26 (profiling de unidades: itens 23 a 26; antes, profiling de Gestante: itens 3 da estrutura, 12, 21 e 22; antes, profiling de exames: itens 2, 3, 9, 12, 18 e 20, e profiling de consultas e saúde bucal: itens 2, 5 a 8, 12, 18 e 19).
 
 ---
 
@@ -68,9 +68,13 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 | 20 | 1.4.6 (`categoria`) e 1.7 | Consulta de pré-natal, Exame ou Saúde bucal | Consulta de pré-natal, **Teste rápido**, **Exame laboratorial** ou Saúde bucal. A categoria sai do grupo SIGTAP (02.14 = teste rápido; 02.02 e 02.13 = laboratorial). Também em 1.7, para exames: **um Procedimento por Gestação, SIGTAP e dia** (o mesmo teste costuma vir em duas fichas, 29% dos registros) ([profiling](profiling/exames.md)) | Pendente |
 | 21 | 1.4.3 e 1.7 (`cep`, `bairro`, `regiao`) | "último endereço do cadastro da gestante no E-SUS registrado até a data de referência"; membros "Não informado" e "Não mapeado" | Mantém a regra e diz de onde vem: o cadastro só guarda o endereço atual, e o endereço na Data de referência é lido da **auditoria do cadastro** (`ta_cidadao`), com o atual quando não há registro anterior (4,1%). Em 19,3% das Gestações o bairro na Data de referência difere do atual. Novo membro **"Outro município"** (bairro e região) para residência fora de São Carlos (0,5%) ([profiling](profiling/gestante.md)) | Pendente |
 | 22 | 1.7 (`idadeDesfecho`, `faixaEtaria`) | "Não informado" quando a data de nascimento é ausente | Também quando a idade na Data de referência fica fora de 10 a 55 anos (3 Gestações; a data de nascimento nunca é ausente) | Pendente |
+| 23 | 1.4.4 e 1.7 (`tipoUnidade`) | "Copiado do cadastro da unidade" (UBS, USF, UPA etc.) | **Derivado**: "UBS" ou "USF" pelo prefixo do nome da unidade no E-SUS; as demais recebem a descrição do tipo CNES. O tipo cadastrado (CNES e PEC) é "Centro de Saúde/Unidade Básica" para todas as UBS e USF ([ADR 0007](adr/0007-dimensao-unidade-tipo-e-bairro.md)) | Pendente |
+| 24 | 1.7 (`bairroUnidade`) | Fonte CNES, "Copiado do cadastro da unidade" | Fontes CNES e E-SUS: bairro do CNES; quando ele vem cortado em 20 caracteres e o bairro do E-SUS começa com ele, vale o do E-SUS (7 das 39 unidades) ([ADR 0007](adr/0007-dimensao-unidade-tipo-e-bairro.md)) | Pendente |
+| 25 | 1.6 (Fonte 2: CNES) | Base de 2,9 GB, "atualizada mensalmente" | Dizer que o DW usa uma **competência fixa, 202609**, e só o recorte de São Carlos (código DATASUS 354890) do arquivo de estabelecimentos e da tabela de tipos de unidade ([profiling](profiling/unidades.md)) | Pendente |
+| 26 | 1.4.4 e 1.7 (Dimensão Unidade; `unidadeKey` nos fatos) | Não diz quais unidades entram nem o que fazer com empates e ausências | A dimensão só tem as unidades que aparecem nos fatos (39 hoje) mais o membro "Não informado", usado em FatoAcompanhamento quando a Gestação não tem Consulta de pré-natal (cerca de 31, 0,4%). Quando o mesmo dia tem registros em unidades diferentes, vale o atendimento individual antes da Ficha de Procedimentos e, na mesma ficha, o primeiro registro gravado. Uma unidade sem par no CNES fica com endereço "Não informado" (nenhuma hoje) ([profiling](profiling/unidades.md)) | Pendente |
 
 ---
 
 ## O que não muda
 
-Os grãos, as duas tabelas de fatos, as dimensões Data, Localidade Residencial (só ganha o membro "Outro município") e Unidade, as dimensões degeneradas e as consultas da seção 3. A referência [2] já aponta para a versão vigente da Nota C3 (SEI 0054619475), a mesma que a prefeitura passou.
+Os grãos, as duas tabelas de fatos, as dimensões Data, Localidade Residencial (só ganha o membro "Outro município") e Unidade (os atributos são os mesmos; mudam só regras, itens 23 a 26), as dimensões degeneradas e as consultas da seção 3. A referência [2] já aponta para a versão vigente da Nota C3 (SEI 0054619475), a mesma que a prefeitura passou.
