@@ -32,6 +32,8 @@ Por unidade ([27](unidades/27-unidades-dos-procedimentos.md)): dias de Consulta 
 
 ## Regras
 
+> Consolidadas na [especificação do ETL](../especificacao-etl.md), que é a fonte vigente. Esta seção fica como registro do que o profiling decidiu.
+
 ### Dimensão Unidade
 
 1. **Membros:** uma linha por `tb_dim_unidade_saude` referenciada pelos Procedimentos carregados ou pela primeira consulta, mais o membro "Não informado".

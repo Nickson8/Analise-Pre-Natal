@@ -38,6 +38,8 @@ Os números das linhas 8 a 11 vêm de [26](gestante/26-gestante-endereco-auditor
 
 ## Regras
 
+> Consolidadas na [especificação do ETL](../especificacao-etl.md), que é a fonte vigente. Esta seção fica como registro do que o profiling decidiu.
+
 ### Gestante
 
 A Gestante é o cidadão ativo (`tb_cidadao.st_ativo = 1`) do grupo de prontuários da Gestação, o mesmo da cópia de `tb_pre_natal` que fornece os atributos ([ADR 0005](../adr/0005-identidade-da-gestacao.md)).

@@ -42,6 +42,8 @@ Nenhum registro aceito tem unidade nula ou equipe nula. Nenhum atendimento de co
 
 ## Regras
 
+> Consolidadas na [especificação do ETL](../especificacao-etl.md), que é a fonte vigente. Esta seção fica como registro do que o profiling decidiu.
+
 ### Consulta de pré-natal (A/B)
 
 Um registro de `tb_fat_atendimento_individual` conta se:

@@ -36,6 +36,8 @@ Por agravo: no 1º trimestre, sífilis 6.010, HIV 5.757, hepatite B 5.699 e hepa
 
 ## Regras
 
+> Consolidadas na [especificação do ETL](../especificacao-etl.md), que é a fonte vigente. Esta seção fica como registro do que o profiling decidiu.
+
 Um registro conta para G/H se:
 
 1. vem de `tb_fat_atd_ind_procedimentos` com o código em `co_dim_procedimento_avaliado`, ou de `tb_fat_proced_atend_proced.co_dim_procedimento`;

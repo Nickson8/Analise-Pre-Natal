@@ -35,6 +35,8 @@ Ficam abertos, fora do alcance deste profiling: cidadãos duplicados que **nunca
 
 ## Regras
 
+> Consolidadas na [especificação do ETL](../especificacao-etl.md), que é a fonte vigente. Esta seção fica como registro do que o profiling decidiu.
+
 ### Identidade e universo
 
 1. Uma Gestação para cada `co_unico_pre_natal`, com a linha escolhida sendo a cópia no cidadão ativo ou, sem ela, a original.

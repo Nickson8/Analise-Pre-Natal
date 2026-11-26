@@ -64,6 +64,8 @@ Os maiores "Não mapeado": Vila Izabel (187), Área rural de São Carlos (152), 
 
 ## Regras
 
+> Consolidadas na [especificação do ETL](../especificacao-etl.md), que é a fonte vigente. Esta seção fica como registro do que o profiling decidiu.
+
 ### `bairro` e `regiao` (Dimensão Localidade Residencial)
 
 Continuação das regras 1 a 4 do [profiling de Gestante](gestante.md) (linha vigente, município, normalização, CEP):

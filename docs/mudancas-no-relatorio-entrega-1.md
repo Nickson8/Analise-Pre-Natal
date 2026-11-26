@@ -2,9 +2,11 @@
 
 O que precisa mudar no relatório da Entrega 1 (`guidance-docs/Processamento_Analítico_de_Dados___Entrega_1.pdf`) para ele ficar de acordo com as decisões do projeto. Cada item indica a seção do relatório, o que mudar e a decisão de origem.
 
+A regra de cada atributo para o ETL está consolidada em [`especificacao-etl.md`](especificacao-etl.md).
+
 Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta** = ainda não decidido. **Aguarda profiling** = depende de uma medição.
 
-Última atualização: 2026-11-26 (normalização de bairros: itens 24 e 27; antes, profiling de unidades: itens 23 a 26; antes, profiling de Gestante: itens 3 da estrutura, 12, 21 e 22; antes, profiling de exames: itens 2, 3, 9, 12, 18 e 20, e profiling de consultas e saúde bucal: itens 2, 5 a 8, 12, 18 e 19).
+Última atualização: 2026-11-26 (especificação do ETL: forma final do item 2; limitação de cadastros não unificados: item 28; normalização de bairros: itens 24 e 27; antes, profiling de unidades: itens 23 a 26; antes, profiling de Gestante: itens 3 da estrutura, 12, 21 e 22; antes, profiling de exames: itens 2, 3, 9, 12, 18 e 20, e profiling de consultas e saúde bucal: itens 2, 5 a 8, 12, 18 e 19).
 
 ---
 
@@ -30,7 +32,7 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
   - **1.4.6 (`agravo`):** os exames são só os da lista da Nota, sem o anti-HTLV.
   - O profiling de consultas e saúde bucal já definiu os membros sem SIGTAP.
   - **Exames (decidido no [profiling de exames](profiling/exames.md)):** 21 membros, um por SIGTAP da lista da Nota sem o anti-HTLV. Os códigos AB (ABEX018/019, ABPG023 a 026) apontam para o membro do SIGTAP equivalente. `boaPratica` = "G e H" para sífilis e HIV, "G" para as hepatites. A `categoria` muda (item 20).
-  - A forma final da dimensão sai da "Especificação fonte→alvo".
+  - Forma final (decidida na [especificação do ETL](especificacao-etl.md), seção 5.6): 23 membros. Consulta de pré-natal e Atividade em saúde bucal têm `codigo` e `agravo` "Não se aplica", `categoria` "Consulta de pré-natal" e "Saúde bucal", `boaPratica` "A e B" e "K".
 
 ### 3. Dimensão Escolaridade: `escolaridade` ≤ `nivelEnsino`, `modalidade`, sem `concluido` — Pendente
 
@@ -73,6 +75,7 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 | 25 | 1.6 (Fonte 2: CNES) | Base de 2,9 GB, "atualizada mensalmente" | Dizer que o DW usa uma **competência fixa, 202609**, e só o recorte de São Carlos (código DATASUS 354890) do arquivo de estabelecimentos e da tabela de tipos de unidade ([profiling](profiling/unidades.md)) | Pendente |
 | 26 | 1.4.4 e 1.7 (Dimensão Unidade; `unidadeKey` nos fatos) | Não diz quais unidades entram nem o que fazer com empates e ausências | A dimensão só tem as unidades que aparecem nos fatos (39 hoje) mais o membro "Não informado", usado em FatoAcompanhamento quando a Gestação não tem Consulta de pré-natal (cerca de 31, 0,4%). Quando o mesmo dia tem registros em unidades diferentes, vale o atendimento individual antes da Ficha de Procedimentos e, na mesma ficha, o primeiro registro gravado. Uma unidade sem par no CNES fica com endereço "Não informado" (nenhuma hoje) ([profiling](profiling/unidades.md)) | Pendente |
 | 27 | 1.4.3, 1.4.4 e 1.7 (`bairro`, `regiao`, `regiaoUnidade`); 1.6 (Fonte 3); nova seção de limitações | `regiao` "derivada do bairro" pela lista do Relatório Anual; "Não mapeado" quando não há correspondência | Diz como: um **de-para manual versionado** (grafia → bairro canônico do DNE → região), sem casamento aproximado; os distritos vão pelo **CEP** (13578 → Região 8, 13579 → Região 9); a lista é a dos Relatórios Anuais da Ouvidoria de **2025 e 2024** (acrescentar o de 2024 na bibliografia). As mesmas regras valem para a unidade; quando o nome dela não tem par, vale o bairro do DNE para o CEP da unidade. Limitação: 5,2% das Gestações de São Carlos com bairro e 2 das 39 unidades ficam "Não mapeado" (Vila Izabel, área rural) ([ADR 0010](adr/0010-bairros-por-de-para-manual.md), [profiling](profiling/bairros.md)) | Pendente |
+| 28 | Nova seção de limitações | — | A mesma mulher pode ter dois cadastros no E-SUS que nunca foram unificados. Nesse caso, uma Gestante aparece como duas, ou Procedimentos registrados no outro cadastro não se ligam à Gestação e as boas práticas ficam subestimadas. O DW só trata os cadastros já unificados no PEC e as Gestações duplicadas da mesma pessoa ([ADR 0005](adr/0005-identidade-da-gestacao.md)). O volume não foi medido, porque o Staging não tem nomes nem documentos | Pendente |
 
 ---
 
