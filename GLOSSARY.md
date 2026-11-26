@@ -88,7 +88,7 @@ _Evitar_: data atual, data da carga
 As Gestações com Data de referência a partir de 1º de janeiro de 2022; antes disso o PEC ainda estava sendo implantado em São Carlos.
 
 **Staging**:
-O banco local com o recorte extraído das fontes, de onde o ETL lê; o E-SUS de origem nunca é lido pelo ETL diretamente.
+O banco local com o recorte extraído das fontes (E-SUS, CNES e Região Cidadã), de onde o ETL lê; o E-SUS de origem nunca é lido pelo ETL diretamente, e o Staging não contém nenhum identificador direto das pessoas.
 _Evitar_: cópia, dump (como nome da camada)
 
 **Região Cidadã**:
