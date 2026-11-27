@@ -21,3 +21,7 @@ A tabela de-para está em `docs/profiling/gestante.md`.
 
 - O modelo muda nas seções 1.4.2, 1.7, nas figuras e na lista de atributos (item 3 de `docs/mudancas-no-relatorio-entrega-1.md`).
 - A escolaridade é nula em 46,6% das Gestações carregadas. O DW usa só o valor atual do cidadão ativo, sem completar com outras fontes, porque isso ganharia cerca de 4 pontos percentuais com duas junções a mais no ETL. Essa ausência é uma limitação declarada da análise P3.
+
+## Revisão
+
+2026-11-27: o [ADR 0011](0011-correcoes-do-monitor-na-entrega-1.md) acrescenta o nível `educacao` acima de `nivelEnsino` (`escolaridade` ≤ `nivelEnsino` ≤ `educacao`).

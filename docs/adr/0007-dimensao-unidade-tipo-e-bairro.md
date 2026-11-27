@@ -23,3 +23,7 @@ Decidimos:
 
 - `tipoUnidade` passa de copiado a derivado, e `bairroUnidade` passa a ser o bairro do CNES completado pelo de-para (seções 1.4.4 e 1.7 do relatório; itens 23 e 24 de `docs/mudancas-no-relatorio-entrega-1.md`).
 - Se um dia a carga deixar de ser única, a regra por nome precisa ser revista a cada carga.
+
+## Revisão (ADR 0011)
+
+2026-11-27: o [ADR 0011](0011-correcoes-do-monitor-na-entrega-1.md) acrescenta `nivelAtencao` acima de `tipoUnidade` e `cidadeUnidade` ≤ `estadoUnidade` ≤ `paisUnidade` acima de `regiaoUnidade`.

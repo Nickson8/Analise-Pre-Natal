@@ -4,7 +4,7 @@ Especificação fonte→alvo para implementar o ETL. Cobre cada atributo e fato 
 
 **Esta especificação é a fonte das regras do ETL.** Os relatórios de [`docs/profiling/`](profiling/) guardam a evidência (medições, problemas dos dados, alternativas descartadas). As seções "Regras" desses relatórios foram consolidadas aqui. Se houver diferença, vale este documento.
 
-Fechada em 2026-11-26. Backup do E-SUS: PEC 5.4.36, **Data de corte 2026-05-12** ([ADR 0001](adr/0001-carga-unica-com-data-de-corte.md)). CNES: competência **202609**. Vocabulário: [`GLOSSARY.md`](../GLOSSARY.md).
+Fechada em 2026-11-26; revisada em 2026-11-27 com as correções do monitor na Entrega 1 ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)). Backup do E-SUS: PEC 5.4.36, **Data de corte 2026-05-12** ([ADR 0001](adr/0001-carga-unica-com-data-de-corte.md)). CNES: competência **202609**. Vocabulário: [`GLOSSARY.md`](../GLOSSARY.md).
 
 ## 1. Visão geral
 
@@ -37,7 +37,7 @@ Um arquivo por tabela, colunas explícitas, sempre com `order by`. `staging-extr
 
 O `statement_timeout` da VM é de 15 min. O CTE recursivo do universo de Gestações cruzado com os `tb_fat_*` faz o planejador escolher *nested loop* (ver a skill `esus`). Por isso a extração **não usa o universo na VM**:
 
-1. **Fase 1** (arquivos 01 a 22): tabelas pequenas e o conjunto de pessoas, com filtros por subconsulta simples (grupos com pré-natal).
+1. **Fase 1** (arquivos 01 a 25): tabelas pequenas e o conjunto de pessoas, com filtros por subconsulta simples (grupos com pré-natal).
 2. **Fase 2** (arquivos 30 a 35): cada `tb_fat_*` juntado com `unnest(%(fat_cidadaos)s::bigint[])` por `co_fat_cidadao_pec`, com `co_dim_tempo >= 20210101`. O array é a coluna `co_seq_fat_cidadao_pec` de `staging.esus.tb_fat_cidadao_pec` (fase 1), passado pelo Python. **Use o `join unnest`, não `= any(array)`:** com `any`, o planejador varre o índice de `co_fat_cidadao_pec` e busca cada linha no heap de forma aleatória, e 5 das 6 tabelas estouraram os 15 min (medido). Com o `unnest`, ele faz leitura sequencial + hash join, e cada tabela leva menos de 1 min.
 3. **Se um dia passar de 15 min** (backup maior, VM mais lenta): fatiar a tabela por ano de `co_dim_tempo` (um `COPY` por ano). Se isso também falhar, a extração aumenta o `statement_timeout` **só na sua sessão** (`SET statement_timeout`; o role permite). A proteção padrão do role não muda.
 
@@ -55,6 +55,7 @@ Linhas e tempos medidos em 2026-11-26 com `select count(*)` sobre cada consulta,
 | 06-problema | `tb_problema` (sem texto livre) | prontuários desses grupos | 38.479 | 2 s |
 | 07-problema-evolucao | `tb_problema_evolucao` + data do atendimento (`tb_atend`) | problemas acima, data ≥ 2021-01-01 | 110.466 | 305 s |
 | 08 a 22 | `tb_ciap`, `tb_cid10`, `tb_escolaridade`, `tb_tipo_gravidez`, `tb_dim_tempo` (≥ 20210101), `tb_dim_cbo`, `tb_dim_ciap`, `tb_dim_cid`, `tb_dim_procedimento`, `tb_dim_equipe`, `tb_equipe`, `tb_tipo_equipe`, `tb_dim_unidade_saude`, `tb_unidade_saude`, `tb_tipo_unidade_saude` | nenhum | 4 a 14.246 cada | ≤ 2 s cada |
+| 23 a 25 | `tb_localidade` (`co_localidade`, `co_uf`, `no_localidade`, `co_ibge`), `tb_uf` (`co_uf`, `co_pais`, `sg_uf`, `no_uf`), `tb_pais` (`co_pais`, `no_pais_portugues`) ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)) | nenhum | 10.864 / 27 / 346 (catálogo) | a medir |
 | 30-fat-atendimento-individual | `tb_fat_atendimento_individual` (ids, tempo, CBO, equipe, unidade, participação, tipo de atendimento) | pessoas + data ≥ 2021-01-01 | 223.523 | 28 s |
 | 31-fat-atd-ind-problemas | `tb_fat_atd_ind_problemas` (CIAP, CID) | idem | 245.050 | 21 s |
 | 32-fat-atd-ind-procedimentos | `tb_fat_atd_ind_procedimentos` (procedimento avaliado, CBO, equipe, unidade) | idem | 710.438 | 58 s |
@@ -81,16 +82,18 @@ Lidas direto pelo Spark. As que ainda não existem são criadas na implementaç�
 
 | Arquivo | Colunas | Conteúdo |
 |---|---|---|
-| `tipo-procedimento.csv` | `codigo, descricao, categoria, agravo, boaPratica` | Os 23 membros da Tipo de Procedimento (seção 5.6). `descricao` vazia para os SIGTAP (vem de `tb_dim_procedimento.ds_proced`) |
+| `tipo-procedimento.csv` | `codigo, descricao, categoria, grupo, agravo, boaPratica` | Os 23 membros da Tipo de Procedimento (seção 5.6). `descricao` vazia para os SIGTAP (vem de `tb_dim_procedimento.ds_proced`) |
 | `ab-sigtap.csv` | `codigo_ab, codigo_sigtap` | ABEX018 → 0202030300, ABEX019 → 0202031110, ABPG023 → 0214010040, ABPG024 → 0214010058, ABPG025 → 0214010090, ABPG026 → 0214010074 |
-| `escolaridade.csv` | `co_escolaridade, escolaridade, nivelEnsino, modalidade` | De-para da seção 5.2 |
+| `escolaridade.csv` | `co_escolaridade, escolaridade, nivelEnsino, educacao, modalidade` | De-para da seção 5.2 |
 | `cbo.csv` | `regra, prefixo` | `consulta`: 2231, 2251, 2252, 2253, 2235. `exame`: os de consulta + 2234, 3222. `saude_bucal`: 2232, 3224 |
 | `tipo-equipe.csv` | `regra, nu_ms` | `consulta`: 70, 76. `saude_bucal`: 70, 71, 76. Exames não filtram equipe |
 | `condicoes.csv` | `condicao, sistema, codigo` | `gestacao` (CIAP: W03, W78, W79, W81, W84, W85, ABP001; CID-10 por prefixo: O10–O16, O20–O26, O28–O36, O40, O41, O43–O48, O752, O753, O98, O990–O997, Z321, Z33–Z36, Z640) e `aborto` (CIAP: W82, W83; CID-10 por prefixo: O02–O06, Z303). Códigos CID sem ponto |
 | `bairros.csv` | `grafia, bairro, regiao, evidencia` | Já existe (303 grafias, [ADR 0010](adr/0010-bairros-por-de-para-manual.md)). `evidencia` não entra no DW |
 | `esperado.csv` | `metrica, valor` | Seção 7 |
 
-Parâmetros fixos no código do ETL: duração máxima 294 dias; A até DUM + 90; 1º trimestre até DUM + 97, 3º a partir de DUM + 196; fusão com DUMs a até 30 dias; aborto por IG < 22 semanas (154 dias) e código até fim + 30 dias; idade plausível de 10 a 55 anos; município de São Carlos no PEC `co_localidade_endereco = 10057`; CEP de distrito 13578 (Região 8) e 13579 (Região 9); participação presencial `co_dim_tp_particip_cidadao ∈ {1, 3}`; escuta inicial `co_dim_tipo_atendimento = 5`.
+Parâmetros fixos no código do ETL: duração máxima 294 dias; A até DUM + 90; 1º trimestre até DUM + 97, 3º a partir de DUM + 196; fusão com DUMs a até 30 dias; aborto por IG < 22 semanas (154 dias) e código até fim + 30 dias; idade plausível de 10 a 55 anos; município de São Carlos no PEC `co_localidade_endereco = 10057`; CEP de distrito 13578 (Região 8) e 13579 (Região 9); participação presencial `co_dim_tp_particip_cidadao ∈ {1, 3}`; escuta inicial `co_dim_tipo_atendimento = 5`; faixas de idade da seção 5.7.
+
+**Nomes de lugar do E-SUS** (`no_localidade`, `no_uf`, `no_pais_portugues`, em maiúsculas na fonte): gravados com a primeira letra de cada palavra em maiúscula e "da", "de", "do", "das", "dos" e "e" em minúsculas ("SÃO CARLOS" → "São Carlos").
 
 ## 4. Etapas intermediárias (no Spark)
 
@@ -135,7 +138,19 @@ Unidade do registro: `co_dim_unidade_saude_1` (atendimento individual, odonto, p
 
 ## 5. Dimensões
 
-Todas têm o membro "Não informado" com chave 0, exceto Data e Tipo de Procedimento, que não precisam dele.
+Todas têm o membro "Não informado" com chave 0, exceto Data, Características da Gestação e Tipo de Procedimento, que não precisam dele.
+
+Hierarquias (`≤` = "pertence a"):
+
+| Dimensão | Hierarquia(s) | Descritivos |
+|---|---|---|
+| Data | `dia` ≤ `mes` ≤ `bimestre` ≤ `quadrimestre` ≤ `ano` | `diaSemana` |
+| Escolaridade | `escolaridade` ≤ `nivelEnsino` ≤ `educacao` | `modalidade` |
+| Localidade Residencial | `bairro` ≤ `regiao` ≤ `cidade` ≤ `estado` ≤ `pais` | `cep` |
+| Unidade | `bairroUnidade` ≤ `regiaoUnidade` ≤ `cidadeUnidade` ≤ `estadoUnidade` ≤ `paisUnidade`; `tipoUnidade` ≤ `nivelAtencao` | `codigoCNES`, `nome`, `cepUnidade`, `ruaUnidade`, `numeroUnidade` |
+| Características da Gestação | não há (bugiganga) | todos |
+| Tipo de Procedimento | `descricao` ≤ `categoria` ≤ `grupo` | `codigo`, `agravo`, `boaPratica` |
+| Faixa Etária | `idade` ≤ `faixaQuinquenal` ≤ `faixaEtaria` | — |
 
 ### 5.1 Data
 
@@ -152,36 +167,40 @@ Membros: todos os dias de 1º de janeiro do ano da menor data usada pelos fatos 
 
 Fonte: Gestante → `esus.tb_cidadao.co_escolaridade` atual → `escolaridade.csv`. Evidência: [profiling de Gestante](profiling/gestante.md), [ADR 0006](adr/0006-dimensao-escolaridade-a-partir-da-lista-do-e-sus.md).
 
-| `co_escolaridade` | `escolaridade` | `nivelEnsino` | `modalidade` |
-|---|---|---|---|
-| 1, 2, 3, nulo | Não informado | Não informado | Não informado |
-| 4 | Ensino Fundamental 1ª a 4ª séries | Fundamental | Regular |
-| 5 | Ensino Fundamental 5ª a 8ª séries | Fundamental | Regular |
-| 6 | Ensino Fundamental Completo | Fundamental | Regular |
-| 7 | Ensino Fundamental Especial | Fundamental | Especial |
-| 8 | Ensino Fundamental EJA - séries iniciais | Fundamental | EJA |
-| 9 | Ensino Fundamental EJA - séries finais | Fundamental | EJA |
-| 10 | Ensino Médio, Médio 2º Ciclo (Científico, Técnico e etc) | Médio | Regular |
-| 11 | Ensino Médio Especial | Médio | Especial |
-| 12 | Ensino Médio EJA (Supletivo) | Médio | EJA |
-| 13 | Superior, Aperfeiçoamento, Especialização, Mestrado, Doutorado | Superior | Regular |
-| 14 | Alfabetização para Adultos (Mobral, etc) | Fundamental | EJA |
-| 15 | Nenhum | Nenhum | Não se aplica |
+| `co_escolaridade` | `escolaridade` | `nivelEnsino` | `educacao` | `modalidade` |
+|---|---|---|---|---|
+| 1, 2, 3, nulo | Não informado | Não informado | Não informado | Não informado |
+| 4 | Ensino Fundamental 1ª a 4ª séries | Fundamental | Educação básica | Regular |
+| 5 | Ensino Fundamental 5ª a 8ª séries | Fundamental | Educação básica | Regular |
+| 6 | Ensino Fundamental Completo | Fundamental | Educação básica | Regular |
+| 7 | Ensino Fundamental Especial | Fundamental | Educação básica | Especial |
+| 8 | Ensino Fundamental EJA - séries iniciais | Fundamental | Educação básica | EJA |
+| 9 | Ensino Fundamental EJA - séries finais | Fundamental | Educação básica | EJA |
+| 10 | Ensino Médio, Médio 2º Ciclo (Científico, Técnico e etc) | Médio | Educação básica | Regular |
+| 11 | Ensino Médio Especial | Médio | Educação básica | Especial |
+| 12 | Ensino Médio EJA (Supletivo) | Médio | Educação básica | EJA |
+| 13 | Superior, Aperfeiçoamento, Especialização, Mestrado, Doutorado | Superior | Educação superior | Regular |
+| 14 | Alfabetização para Adultos (Mobral, etc) | Fundamental | Educação básica | EJA |
+| 15 | Nenhum | Nenhum | Nenhuma | Não se aplica |
 
 - Membros: o domínio inteiro do de-para, deduplicado (13 linhas: "Não informado" com chave 0 e os códigos 4 a 15 pela ordem do código).
 - `escolaridade` = descrição do E-SUS (`tb_escolaridade.no_escolaridade`), igual à coluna do CSV.
+- `educacao` segue a LDB (art. 21): Fundamental e Médio são "Educação básica"; Superior, "Educação superior" ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)).
 - Qualidade: nula em 3.918 Gestações (46,6%); código 14 não aparece.
 
 ### 5.3 Localidade Residencial
 
-Fonte: Residência da Gestação (4.2) + `bairros.csv`. Evidência: [Gestante](profiling/gestante.md), [bairros](profiling/bairros.md), [ADR 0010](adr/0010-bairros-por-de-para-manual.md).
+Fonte: Residência da Gestação (4.2) + `bairros.csv` + `esus.tb_localidade`, `esus.tb_uf`, `esus.tb_pais`. Evidência: [Gestante](profiling/gestante.md), [bairros](profiling/bairros.md), [ADR 0010](adr/0010-bairros-por-de-para-manual.md).
 
 | Atributo | Regra | Ausentes |
 |---|---|---|
-| `lugarKey` | `row_number()` por (`regiao`, `bairro`, `cep`) | Chave 0 = "Não informado" nos três |
+| `lugarKey` | `row_number()` por (`pais`, `estado`, `cidade`, `regiao`, `bairro`, `cep`) | Chave 0 = "Não informado" em todos |
 | `cep` | Só os dígitos de `ds_cep` | Vazio → "Não informado" |
 | `bairro` | Ver a ordem abaixo | |
 | `regiao` | Ver a ordem abaixo | |
+| `cidade` | `co_localidade_endereco` da mesma linha → `tb_localidade.no_localidade`; nulo → 10057 (São Carlos) | Código sem par em `tb_localidade` → "Não informado" |
+| `estado` | `tb_localidade.co_uf` → `tb_uf.no_uf` | idem |
+| `pais` | `tb_uf.co_pais` → `tb_pais.no_pais_portugues` | idem |
 
 Ordem, aplicada à linha da Residência:
 
@@ -190,13 +209,15 @@ Ordem, aplicada à linha da Residência:
 3. **`bairro`** = coluna `bairro` de `bairros.csv` para a grafia. Grafia ausente do de-para → a própria grafia, e ela é listada em `dw.conferencia`.
 4. **`regiao`:** CEP começando com 13578 → "Região 8"; 13579 → "Região 9"; senão, a coluna `regiao` do de-para ("Região 1" a "Região 9" ou "Não mapeado"); grafia ausente → "Não mapeado".
 
-Membros: as combinações (`cep`, `bairro`, `regiao`) das Gestações carregadas, mais o membro 0.
+`cidade`, `estado` e `pais` com os nomes formatados como no fim da seção 3. Na residência em outro município, `bairro` e `regiao` são "Outro município" e `cidade`/`estado`/`pais` são os reais ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)); por isso, agrupar sempre pelo caminho completo da hierarquia.
+
+Membros: as combinações (`cep`, `bairro`, `regiao`, `cidade`, `estado`, `pais`) das Gestações carregadas, mais o membro 0.
 
 Qualidade: 40 Gestações em "Outro município"; 424 "Não mapeado" (5,2% das 8.131 de São Carlos com bairro; Vila Izabel e área rural são os maiores); bairro na Data de referência difere do atual em 19,3%.
 
 ### 5.4 Unidade
 
-Fonte: `esus.tb_dim_unidade_saude`, `esus.tb_unidade_saude`, `cnes.estabelecimentos`, `cnes.tipos_unidade`, `bairros.csv`. Evidência: [unidades](profiling/unidades.md), [ADR 0007](adr/0007-dimensao-unidade-tipo-e-bairro.md).
+Fonte: `esus.tb_dim_unidade_saude`, `esus.tb_unidade_saude`, `cnes.estabelecimentos`, `cnes.tipos_unidade`, `bairros.csv`, `esus.tb_localidade`, `esus.tb_uf`, `esus.tb_pais`. Evidência: [unidades](profiling/unidades.md), [ADR 0007](adr/0007-dimensao-unidade-tipo-e-bairro.md).
 
 | Atributo | Fonte | Regra | Sem par / ausente |
 |---|---|---|---|
@@ -204,25 +225,28 @@ Fonte: `esus.tb_dim_unidade_saude`, `esus.tb_unidade_saude`, `cnes.estabelecimen
 | `codigoCNES` | `tb_dim_unidade_saude.nu_cnes` | Só dígitos, `lpad` para 7. Chave de integração com `CO_CNES` | |
 | `nome` | `tb_unidade_saude.no_unidade_saude` (casada por CNES) | Como está | |
 | `tipoUnidade` | nome do E-SUS; `TP_UNIDADE` do CNES → `tipos_unidade` | Nome começa com "UBS" → "UBS"; "USF" → "USF"; senão, a descrição do tipo CNES | "Não informado" |
+| `nivelAtencao` | `tipoUnidade` | "UBS", "USF" ou tipo CNES 01/02 (posto, centro de saúde/unidade básica) → "Atenção primária"; os demais → "Atenção especializada" | "Não informado" |
 | `cepUnidade` | CNES `CO_CEP` | Como está | "Não informado" |
 | `ruaUnidade` | CNES `NO_LOGRADOURO` | Como está | "Não informado" |
 | `numeroUnidade` | CNES `NU_ENDERECO` | Vazio → "S/N" | "Não informado" |
 | `bairroUnidade` | CNES `NO_BAIRRO` | Grafia normalizada como em 5.3 → coluna `bairro` de `bairros.csv` (completa os nomes cortados em 20 caracteres). Grafia ausente → a grafia, listada em `dw.conferencia` | "Não informado" |
 | `regiaoUnidade` | CNES `CO_CEP` + de-para | Regra 4 de 5.3 com o CEP do CNES | "Não informado" |
+| `cidadeUnidade`, `estadoUnidade`, `paisUnidade` | CNES `CO_MUNICIPIO_GESTOR` | Casado com os 6 primeiros dígitos de `tb_localidade.co_ibge`, depois como em 5.3 (`tb_uf`, `tb_pais`, nomes formatados). Hoje: São Carlos, São Paulo, Brasil | "Não informado" |
 
-Membros: as unidades referenciadas pelos Procedimentos carregados ou pela primeira Consulta de pré-natal, mais o membro 0. Qualidade: 39 unidades, todas com par no CNES 202609; 37 com região (UBS Vila Isabel e USF CDHU ficam "Não mapeado").
+Membros: as unidades referenciadas pelos Procedimentos carregados ou pela primeira Consulta de pré-natal, mais o membro 0. Qualidade: 39 unidades, todas com par no CNES 202609; 37 com região (UBS Vila Isabel e USF CDHU ficam "Não mapeado"); 35 de atenção primária (as UBS e USF) e 4 de atenção especializada.
 
 ### 5.5 Características da Gestação (bugiganga)
 
-Gerada como produto cartesiano dos domínios: 3 × 3 × 4 × 4 × 4 = **576 linhas**, `caracterKey` = `row_number()` pela ordem dos domínios abaixo. Sem membro 0 separado (cada combinação já existe).
+Gerada como produto cartesiano dos domínios: 3 × 3 × 4 × 4 = **144 linhas**, `caracterKey` = `row_number()` pela ordem dos domínios abaixo. Sem membro 0 separado (cada combinação já existe).
 
 | Atributo | Domínio | Fonte e regra | Qualidade |
 |---|---|---|---|
 | `planejamento` | Sim, Não, Não informado | `tb_pre_natal.st_gravidez_planejada` da cópia escolhida: 1 → Sim, 0 → Não, nulo → Não informado | 23,3% Não informado |
 | `risco` | Alto risco, Risco habitual, Não informado | `st_alto_risco`: 1 → Alto risco, 0 → Risco habitual (nunca nulo; 0 = não marcado) | 0 Não informado |
 | `tipoGravidez` | Única, Gemelar, Tripla ou mais, Não informado | `tp_gravidez`: 1 → Única, 2 → Gemelar, 3 → Tripla ou mais, 4 ou nulo → Não informado | 29,5% Não informado |
-| `faixaEtaria` | Até 19, 20 a 34, 35 ou mais, Não informado | De `idadeDesfecho` (seção 6.1); nula → Não informado | 3 Não informado |
 | `desfecho` | Parto, Aborto, Em curso, Não informado | Ordem abaixo | |
+
+`faixaEtaria` saiu desta dimensão e virou a dimensão Faixa Etária (5.7, [ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)).
 
 `desfecho`, aplicado em ordem com IG = Desfecho − DUM (Gestação depois da fusão):
 
@@ -234,22 +258,34 @@ Gerada como produto cartesiano dos domínios: 3 × 3 × 4 × 4 × 4 = **576 linh
 
 ### 5.6 Tipo de Procedimento
 
-Fonte: `tipo-procedimento.csv` + `esus.tb_dim_procedimento.ds_proced`. Evidência: [exames](profiling/exames.md), [consultas e saúde bucal](profiling/consultas-bucal.md). 23 membros, sem membro "Não informado". `procKey` = `row_number()` por (`categoria`, `codigo`).
+Fonte: `tipo-procedimento.csv` + `esus.tb_dim_procedimento.ds_proced`. Evidência: [exames](profiling/exames.md), [consultas e saúde bucal](profiling/consultas-bucal.md). 23 membros, sem membro "Não informado". `procKey` = `row_number()` por (`grupo`, `categoria`, `codigo`).
 
-| `codigo` | `descricao` | `categoria` | `agravo` | `boaPratica` |
-|---|---|---|---|---|
-| Não se aplica | Consulta de pré-natal | Consulta de pré-natal | Não se aplica | A e B |
-| Não se aplica | Atividade em saúde bucal | Saúde bucal | Não se aplica | K |
-| 0214010040, 0214010058, 0214010279 | `ds_proced` | Teste rápido | HIV | G e H |
-| 0202030300, 0213010500, 0213010780 | `ds_proced` | Exame laboratorial | HIV | G e H |
-| 0214010074, 0214010082, 0214010252 | `ds_proced` | Teste rápido | Sífilis | G e H |
-| 0202031098, 0202031110, 0202031179 | `ds_proced` | Exame laboratorial | Sífilis | G e H |
-| 0214010104, 0214010236 | `ds_proced` | Teste rápido | Hepatite B | G |
-| 0202030784, 0202030970, 0213010208 | `ds_proced` | Exame laboratorial | Hepatite B | G |
-| 0214010090, 0214010309 | `ds_proced` | Teste rápido | Hepatite C | G |
-| 0202030059, 0202030679 | `ds_proced` | Exame laboratorial | Hepatite C | G |
+| `codigo` | `descricao` | `categoria` | `grupo` | `agravo` | `boaPratica` |
+|---|---|---|---|---|---|
+| Não se aplica | Consulta de pré-natal | Consulta de pré-natal | Consulta de pré-natal | Não se aplica | A e B |
+| Não se aplica | Atividade em saúde bucal | Saúde bucal | Saúde bucal | Não se aplica | K |
+| 0214010040, 0214010058, 0214010279 | `ds_proced` | Teste rápido | Exame ou teste | HIV | G e H |
+| 0202030300, 0213010500, 0213010780 | `ds_proced` | Exame laboratorial | Exame ou teste | HIV | G e H |
+| 0214010074, 0214010082, 0214010252 | `ds_proced` | Teste rápido | Exame ou teste | Sífilis | G e H |
+| 0202031098, 0202031110, 0202031179 | `ds_proced` | Exame laboratorial | Exame ou teste | Sífilis | G e H |
+| 0214010104, 0214010236 | `ds_proced` | Teste rápido | Exame ou teste | Hepatite B | G |
+| 0202030784, 0202030970, 0213010208 | `ds_proced` | Exame laboratorial | Exame ou teste | Hepatite B | G |
+| 0214010090, 0214010309 | `ds_proced` | Teste rápido | Exame ou teste | Hepatite C | G |
+| 0202030059, 0202030679 | `ds_proced` | Exame laboratorial | Exame ou teste | Hepatite C | G |
 
 Cada código SIGTAP é um membro. Os códigos AB são convertidos antes (`ab-sigtap.csv`) e não viram membros.
+
+### 5.7 Faixa Etária
+
+Gerada no código, sem fonte ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)). Um membro por idade de 10 a 55 anos (46) mais o membro 0: **47 linhas**. `faixaKey` = `row_number()` pela idade; 0 = "Não informado" nos três atributos.
+
+| Atributo | Regra |
+|---|---|
+| `idade` | "10 anos" a "55 anos" (texto; dois dígitos, então ordena certo) |
+| `faixaQuinquenal` | "10 a 14 anos", "15 a 19 anos", …, "45 a 49 anos", "50 a 55 anos" (a última tem 6 idades, porque o limite plausível é 55) |
+| `faixaEtaria` | ≤ 19 → "Até 19 anos"; 20 a 34 → "20 a 34 anos"; ≥ 35 → "35 anos ou mais" |
+
+Cada faixa quinquenal cabe inteira numa `faixaEtaria`, então a hierarquia é estrita. Qualidade: 3 Gestações no membro 0 (idade fora de 10 a 55).
 
 ## 6. Fatos
 
@@ -261,7 +297,8 @@ Cada código SIGTAP é um membro. Os códigos AB são convertidos antes (`ab-sig
 | `escKey` | Gestante → 5.2 | Membro da escolaridade atual | 0 |
 | `lugarKey` | Residência (4.2) → 5.3 | Membro de (`cep`, `bairro`, `regiao`) | 0 |
 | `unidadeKey` | Primeira Consulta de pré-natal (4.3, 4.4) | Unidade do dia da primeira consulta, com o desempate de 4.4 | 0 sem consulta (~31) |
-| `caracterKey` | 5.5 | Combinação de `planejamento`, `risco`, `tipoGravidez`, `faixaEtaria`, `desfecho` | — |
+| `caracterKey` | 5.5 | Combinação de `planejamento`, `risco`, `tipoGravidez`, `desfecho` | — |
+| `faixaKey` | `idadeDesfecho` → 5.7 | Membro da idade | 0 quando `idadeDesfecho` é nula |
 | `idGestacao` (DD) | `co_unico_pre_natal` | Da Gestação depois da fusão (o menor do componente) | — |
 | `acompanhamento` | — | 1 | — |
 | `qtdConsultas` | 4.3 | Número de Consultas de pré-natal (dias distintos) | 0 |
@@ -276,7 +313,7 @@ Cada código SIGTAP é um membro. Os códigos AB são convertidos antes (`ab-sig
 
 Não armazenados (calculados na consulta, seção 1.5 da Entrega 1): `mediaC3`, `propA` a `propK`, `propAltoRisco`, `propNaoPlanejada`. Por padrão, só com `desfecho` ∈ {Parto, Não informado} ([ADR 0003](adr/0003-regras-das-boas-praticas-e-desvios-da-nota-c3.md)).
 
-### 6.2 FatoProcedimento (uma linha por Procedimento, sem fato)
+### 6.2 FatoProcedimento (uma linha por Procedimento, com fato contador)
 
 | Atributo | Regra |
 |---|---|
@@ -286,8 +323,9 @@ Não armazenados (calculados na consulta, seção 1.5 da Entrega 1): `mediaC3`, 
 | `lugarKey` | O da Residência da Gestação (o mesmo de FatoAcompanhamento) |
 | `idGestacao` (DD) | Da Gestação |
 | `trimestreGestacional` (DD) | Dias desde a DUM: ≤ 97 → 1; 98 a 195 → 2; ≥ 196 → 3. Vale para todos os tipos |
+| `qtdProcedimentos` | Sempre 1. Fato aditivo, agregado por SOMA ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)) |
 
-`qtdProcedimentos` (contagem de linhas) e `procPorGestacao` (÷ soma de `acompanhamento`) são calculados na consulta.
+`procPorGestacao` = SOMA(`qtdProcedimentos`) ÷ SOMA(`acompanhamento`) é calculado na consulta. As consultas usam SOMA(`qtdProcedimentos`), nunca COUNT(*).
 
 ## 7. Conferência (`esperado.csv` → `dw.conferencia`)
 
@@ -304,6 +342,11 @@ Ao final, o `dw-load` compara o DW com os valores abaixo, **por igualdade exata*
 | Gestações com `regiao` "Não mapeado" | 424 | [bairros](profiling/bairros.md) |
 | Gestações com `bairro` "Outro município" | 40 | [Gestante](profiling/gestante.md) |
 | Gestações com `escolaridade` "Não informado" | 3.918 | [Gestante](profiling/gestante.md) |
+| Gestações com `faixaKey` = 0 | 3 | [Gestante](profiling/gestante.md) |
+| Gestações com `cidade` ≠ "São Carlos" | 40 | igual a "Outro município" |
+| SOMA(`qtdProcedimentos`) = linhas de FatoProcedimento | 128.519 | soma das três categorias acima |
+| Linhas de Características da Gestação / Faixa Etária | 144 / 47 | seções 5.5 e 5.7 |
+| Unidades de atenção primária / especializada | 35 / 4 | [unidades](profiling/unidades.md) |
 
 Além disso: toda `regiao` do de-para que não for "Não mapeado" precisa vir de um bairro de `regiao.bairros` ou de um CEP de distrito.
 
@@ -320,6 +363,7 @@ Todos registrados em ADR e listados, com o texto novo do relatório, em [`mudanc
 | [0007](adr/0007-dimensao-unidade-tipo-e-bairro.md) | `tipoUnidade` UBS/USF pelo nome; bairro da unidade pelo de-para |
 | [0008](adr/0008-regras-no-pyspark-sobre-staging-bruto.md), [0009](adr/0009-staging-pseudonimizado-e-distribuido-por-dump.md) | Arquitetura: regras no Spark, Staging pseudonimizado (com CEP completo) e distribuído por dump |
 | [0010](adr/0010-bairros-por-de-para-manual.md) | Bairros e região por de-para manual, distritos pelo CEP |
+| [0011](adr/0011-correcoes-do-monitor-na-entrega-1.md) | Correções do monitor: `qtdProcedimentos` = 1 em FatoProcedimento; hierarquias completadas (cidade/estado/país em Localidade e Unidade, `nivelAtencao`, `educacao`, `grupo`); dimensão Faixa Etária, fora da bugiganga |
 
 ## 9. Limitações declaradas
 

@@ -6,7 +6,7 @@ A regra de cada atributo para o ETL está consolidada em [`especificacao-etl.md`
 
 Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta** = ainda não decidido. **Aguarda profiling** = depende de uma medição.
 
-Última atualização: 2026-11-26 (especificação do ETL: forma final do item 2; limitação de cadastros não unificados: item 28; normalização de bairros: itens 24 e 27; antes, profiling de unidades: itens 23 a 26; antes, profiling de Gestante: itens 3 da estrutura, 12, 21 e 22; antes, profiling de exames: itens 2, 3, 9, 12, 18 e 20, e profiling de consultas e saúde bucal: itens 2, 5 a 8, 12, 18 e 19).
+Última atualização: 2026-11-27 (correções do monitor na Entrega 1: itens 4 a 6 da estrutura e item 1 revisado; antes, 2026-11-26, especificação do ETL: forma final do item 2; limitação de cadastros não unificados: item 28; normalização de bairros: itens 24 e 27; antes, profiling de unidades: itens 23 a 26; antes, profiling de Gestante: itens 3 da estrutura, 12, 21 e 22; antes, profiling de exames: itens 2, 3, 9, 12, 18 e 20, e profiling de consultas e saúde bucal: itens 2, 5 a 8, 12, 18 e 19).
 
 ---
 
@@ -17,7 +17,7 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 - **Decisão:** aprovado em 2026-11-08 (ADR 0003).
 - **Por quê:** a Gestação com aborto fica no DW, mas as análises padrão a excluem, como na Nota C3 ([ADR 0003](adr/0003-regras-das-boas-praticas-e-desvios-da-nota-c3.md)). Hoje o modelo não tem nenhum atributo que permita esse filtro. Cerca de 5% das Gestações têm código de aborto ([medição](profiling/gestacoes-com-aborto.md)), e elas quase sempre zeram em B, H e K.
 - **O que mudar:**
-  - **1.4.5:** novo atributo `desfecho` com os valores "Parto", "Aborto", "Em curso" e "Não informado". A tabela bugiganga passa de 3 × 3 × 4 × 4 = 144 para 576 linhas.
+  - **1.4.5:** novo atributo `desfecho` com os valores "Parto", "Aborto", "Em curso" e "Não informado". Como `faixaEtaria` sai da bugiganga (item 6), ela continua com 3 × 3 × 4 × 4 = 144 linhas, agora com `desfecho` no lugar de `faixaEtaria`.
   - **1.7:** nova linha na tabela com a regra do [profiling de Gestação](profiling/gestacao.md): Desfecho com IG ≥ 22 semanas → "Parto"; código de aborto da Nota C3 (item 24-g) entre a DUM e a Data de referência + 30 dias, ou Desfecho com IG < 22 semanas → "Aborto"; sem Desfecho e DUM + 294 depois da Data de corte → "Em curso"; demais → "Não informado".
   - **Figuras 1 e 3 e lista de atributos da seção 2.1:** incluir `desfecho`.
   - **1.5 (mediaC3, propA a propK):** dizer que, por padrão, essas medidas são calculadas só com as Gestações "Parto" e "Não informado", excluindo as com aborto e as em curso.
@@ -42,6 +42,45 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
   - **1.4.2:** novo atributo `escolaridade` (descrição do E-SUS ou "Não informado"), hierarquia `escolaridade` ≤ `nivelEnsino` (Nenhum, Fundamental, Médio, Superior, Não informado), `modalidade` (Regular, Especial, EJA, Não se aplica, Não informado). Tirar `concluido` e o parágrafo "Relacionamento entre atributos" que fala dele.
   - **1.7:** `escolaridade` copiado do cadastro do cidadão; `nivelEnsino` e `modalidade` derivados por tabela de-para (em `docs/profiling/gestante.md`); Creche, Pré-escola e Classe Alfabetizada → "Não informado". Tirar a linha de `concluido`.
   - **Figuras e lista de atributos da seção 2.1:** trocar `concluido` por `escolaridade`.
+
+### 4. Fato `qtdProcedimentos` = 1 em FatoProcedimento — Pendente
+
+- **Decisão:** correção do monitor na Entrega 1, 2026-11-27 ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)).
+- **Por quê:** o monitor pediu que a tabela de fatos sem fato tenha um atributo criado como medida numérica aditiva que vale sempre 1, para que as consultas usem SOMA em vez de COUNT.
+- **O que mudar:**
+  - **1.3.2 (Fatos):** trocar "Não há medidas numéricas… obtidas pela contagem das linhas" por: o simples registro da ocorrência é o evento de interesse (tabela de fatos sem fato), e por isso a tabela tem um fato artificial `qtdProcedimentos`, que vale 1 em toda linha; a quantidade de procedimentos é a SOMA dele.
+  - **1.5 (tabela FatoProcedimento):** `qtdProcedimentos` passa a ser **armazenado**, aditivo, valor constante 1, agregado por SOMA. `procPorGestacao` = SOMA(`qtdProcedimentos`) ÷ SOMA(`acompanhamento`). Em `qtdConsultas`, "contagem dos procedimentos" vira "soma de `qtdProcedimentos` dos procedimentos da categoria Consulta de pré-natal".
+  - **1.7 (Fatos de FatoProcedimento):** `qtdProcedimentos`, fonte –, "Valor constante 1 por procedimento". `procPorGestacao`: "soma de qtdProcedimentos dividida pela soma de acompanhamento do mesmo grupo".
+  - **2.2:** incluir `qtdProcedimentos` na Figura 2 e trocar a legenda ("uma tabela de fatos sem fato, com o fato contador qtdProcedimentos"). Tabela 11: `qtdProcedimentos` Aditivo, **SOMA**; `procPorGestacao` Não aditivo, SOMA de `qtdProcedimentos` ÷ SOMA de `acompanhamento`.
+  - **2.3:** incluir `qtdProcedimentos` em FatoProcedimento na Figura 3.
+
+### 5. Hierarquias completadas nas dimensões — Pendente
+
+- **Decisão:** correção do monitor na Entrega 1, 2026-11-27 ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)).
+- **Por quê:** o monitor pediu hierarquias com mais níveis (exemplo: cidade, estado e país em Localidade) e o mesmo nas outras dimensões que podem ser enriquecidas.
+- **O que mudar:**
+  - **1.4.3 Localidade Residencial:** novos atributos hierárquicos `cidade`, `estado` e `pais` (município, UF e país do endereço da residência, do cadastro da gestante no E-SUS). Hierarquia `bairro` ≤ `regiao` ≤ `cidade` ≤ `estado` ≤ `pais`. Para residência fora de São Carlos, `bairro` e `regiao` são "Outro município" (item 21), e cidade, estado e país são os reais. Reescrever o "Relacionamento entre atributos".
+  - **1.4.4 Unidade:** novos atributos `cidadeUnidade`, `estadoUnidade`, `paisUnidade` (hierarquia `bairroUnidade` ≤ `regiaoUnidade` ≤ `cidadeUnidade` ≤ `estadoUnidade` ≤ `paisUnidade`) e `nivelAtencao` ("Atenção primária" para UBS e USF, "Atenção especializada" para as demais), formando uma segunda hierarquia `tipoUnidade` ≤ `nivelAtencao`. Hoje: 35 unidades de atenção primária e 4 de atenção especializada (Ambulatório Materno Infantil, Centro de Atendimento a Infecções Crônicas, CAPS AD, Centro Municipal de Especialidades).
+  - **1.4.2 Escolaridade:** além do item 3, novo atributo `educacao` ("Educação básica" para Fundamental e Médio, "Educação superior", "Nenhuma", "Não informado"), da LDB (art. 21). Hierarquia `escolaridade` ≤ `nivelEnsino` ≤ `educacao`; `modalidade` é descritivo.
+  - **1.4.6 Tipo de Procedimento:** novo atributo `grupo` ("Consulta de pré-natal", "Exame ou teste", "Saúde bucal"). Hierarquia `descricao` ≤ `categoria` ≤ `grupo` (Teste rápido e Exame laboratorial, do item 20, ficam em "Exame ou teste").
+  - **1.4.1 Data:** não muda (já tem cinco níveis).
+  - **1.6:** na Fonte 1, dizer que as tabelas de município, UF e país do E-SUS também são usadas. Na Fonte 2, que o município do CNES (`CO_MUNICIPIO_GESTOR`) é casado com o código IBGE do E-SUS.
+  - **1.7:** novas linhas: `cidade`, `estado`, `pais` (E-SUS, "Derivado do município do endereço da residência registrada para a gestação, pelas tabelas de município, UF e país do E-SUS"); `cidadeUnidade`, `estadoUnidade`, `paisUnidade` (CNES, E-SUS, Integra = Sim, "Derivado do município do cadastro da unidade no CNES, casado pelo código IBGE"); `nivelAtencao` (E-SUS, CNES, "Derivado de tipoUnidade"); `educacao` ("Derivado de nivelEnsino"); `grupo` ("Derivado da categoria").
+  - **2.1, 2.2 e 2.3:** novos atributos nas Figuras 1 a 3 e nas listas "Atributos e hierarquias das dimensões" com as hierarquias acima.
+
+### 6. Dimensão Faixa Etária — Pendente
+
+- **Decisão:** correção do monitor na Entrega 1, 2026-11-27 ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)).
+- **Por quê:** o monitor pediu que a faixa etária seja uma tabela de dimensão, e não um atributo da bugiganga.
+- **O que mudar:**
+  - **Nova seção 1.4.x Dimensão Faixa Etária:** representa a idade da gestante na data de referência da gestação. Atributos: `faixaKey` (chave), `idade` ("10 anos" a "55 anos"), `faixaQuinquenal` ("10 a 14 anos", …, "45 a 49 anos", "50 a 55 anos") e `faixaEtaria` ("Até 19 anos", "20 a 34 anos", "35 anos ou mais"), todos hierárquicos: `idade` ≤ `faixaQuinquenal` ≤ `faixaEtaria`. Um membro por idade de 10 a 55 anos, mais "Não informado" (47 linhas). Mover para cá o parágrafo de 1.4.5 que explica por que a idade não é atributo de uma dimensão da gestante (ela varia entre as gestações da mesma mulher, então o membro é escolhido por gestação).
+  - **1.4.5:** tirar `faixaEtaria` da tabela e do texto; a bugiganga fica com `planejamento`, `risco`, `tipoGravidez` e `desfecho` (item 1), 144 linhas. A frase de abertura deixa de falar da faixa etária.
+  - **1.3.1 e 1.3.3 (Dimensões):** incluir Faixa Etária.
+  - **1.5 (`idadeDesfecho`):** "Sua faixa é armazenada no atributo faixaEtaria da dimensão Características da Gestação" → "define o membro da dimensão Faixa Etária".
+  - **1.7:** novo bloco "Dimensão Faixa Etária": `faixaKey` (Data Warehouse, chave artificial); `idade`, `faixaQuinquenal`, `faixaEtaria` (gerados, um membro por idade); e, nos fatos, `faixaKey` = membro da `idadeDesfecho`, "Não informado" quando a data de nascimento é ausente ou a idade fica fora de 10 a 55 (item 22). Tirar a linha `faixaEtaria` de Características da Gestação.
+  - **2.1:** nova dimensão e `faixaKey (FK)` em FatoAcompanhamento na Figura 1; tirar `faixaEtaria` de Características da Gestação; acrescentar Faixa Etária à lista de atributos e hierarquias.
+  - **2.3:** idem na Figura 3; nova linha na Tabela 12 (matriz de barramento): Faixa Etária só em FatoAcompanhamento.
+  - **3.3 e 3.4:** "atributo faixaEtaria da dimensão Características da Gestação" → "dimensão Faixa Etária". A consulta 3 pode citar o drill-down de `faixaEtaria` para `faixaQuinquenal`.
 
 ---
 
@@ -81,4 +120,4 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 
 ## O que não muda
 
-Os grãos, as duas tabelas de fatos, as dimensões Data, Localidade Residencial (só ganha o membro "Outro município") e Unidade (os atributos são os mesmos; mudam só regras, itens 23 a 26), as dimensões degeneradas e as consultas da seção 3. A referência [2] já aponta para a versão vigente da Nota C3 (SEI 0054619475), a mesma que a prefeitura passou.
+Os grãos, as duas tabelas de fatos, a dimensão Data, as dimensões degeneradas e as operações OLAP das consultas da seção 3. Localidade Residencial e Unidade mantêm os atributos da Entrega 1 e ganham os do item 5; mudam também as regras dos itens 21 e 23 a 27. A referência [2] já aponta para a versão vigente da Nota C3 (SEI 0054619475), a mesma que a prefeitura passou.
