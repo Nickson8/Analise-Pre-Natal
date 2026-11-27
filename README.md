@@ -53,4 +53,4 @@ docker compose run --rm app python -c "from dw_prenatal.etl.spark import sessao;
 | `staging-dump` / `staging-restore` | `pg_dump -Fc` do Staging e restauração |
 | `dw-load` | Staging + `data/referencia/` → banco `dw` (PySpark) |
 
-Os comandos de Staging e o `dw-load` ainda são stubs. Todos rodam com `uv run <comando>` ou `docker compose run --rm app <comando>`.
+O `staging-extract`, o `staging-dump`/`staging-restore` e o `dw-load` ainda são stubs. O `staging-seed` recria as tabelas a cada execução e lê os CSVs a partir da raiz do repositório. Todos rodam com `uv run <comando>` ou `docker compose run --rm app <comando>`.
