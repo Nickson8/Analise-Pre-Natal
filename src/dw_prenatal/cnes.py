@@ -1,22 +1,24 @@
-"""Baixa do FTP do DATASUS só o recorte de São Carlos-SP de uma competência do CNES.
+"""cnes-recorte: baixa do FTP do DATASUS só o recorte de São Carlos-SP de uma competência do CNES.
 
 Lê o diretório central do ZIP BASE_DE_DADOS_CNES_<AAAAMM>.ZIP por range request e extrai só dois membros:
 tbEstabelecimento (filtrado por CO_MUNICIPIO_GESTOR = 354890 e reduzido às colunas de COLUNAS) e tbTipoUnidade (inteiro). Grava em UTF-8.
 Baixa cerca de 90 MB, em vez dos ~720 MB do ZIP. Se já houver a base descompactada (BASE_DE_DADOS_CNES_<AAAAMM>/),
-use --local para ler os dois arquivos dela (ISO-8859-1) em vez do FTP. Uso:
+use --local para ler os dois arquivos dela (ISO-8859-1) em vez do FTP. Sem --local, se data/cnes/raw/<AAAAMM>/
+existir, ela é usada; senão, baixa do FTP (requer curl). Uso:
 
-    python3 scripts/cnes_recorte.py 202609 data/cnes
-    python3 scripts/cnes_recorte.py 202609 data/cnes --local data/cnes/raw/202609
+    uv run cnes-recorte                                   # 202609 em data/cnes
+    uv run cnes-recorte 202609 data/cnes --ftp            # força o download
+    uv run cnes-recorte 202609 data/cnes --local data/cnes/raw/202609
 
 Saída: estabelecimentos-354890-<AAAAMM>.csv e tipos-unidade-<AAAAMM>.csv (UTF-8, ';', campos entre aspas).
 """
 
+import argparse
 import csv
 import io
 import os
 import struct
 import subprocess
-import sys
 import zlib
 
 MUNICIPIO = "354890"  # São Carlos-SP no padrão DATASUS (não confundir com São Carlos-SC, 421600)
@@ -46,7 +48,7 @@ def local(comp: str, out: str, base: str) -> None:
             grava(out, nome, fh.read(), filtra)
 
 
-def main(comp: str, out: str) -> None:
+def baixa(comp: str, out: str) -> None:
     url = f"ftp://ftp.datasus.gov.br/cnes/BASE_DE_DADOS_CNES_{comp}.ZIP"
 
     def rng(a: int, b: int) -> bytes:
@@ -82,10 +84,23 @@ def main(comp: str, out: str) -> None:
     extrai("tbEstabelecimento", f"estabelecimentos-{MUNICIPIO}-{comp}.csv", True)
 
 
-if __name__ == "__main__":
-    comp, out = sys.argv[1], sys.argv[2]
-    os.makedirs(out, exist_ok=True)
-    if len(sys.argv) == 5 and sys.argv[3] == "--local":
-        local(comp, out, sys.argv[4])
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="cnes-recorte", description=__doc__.splitlines()[0])
+    ap.add_argument("competencia", nargs="?", default="202609", help="AAAAMM (padrão: 202609)")
+    ap.add_argument("saida", nargs="?", default="data/cnes", help="diretório de saída (padrão: data/cnes)")
+    fonte = ap.add_mutually_exclusive_group()
+    fonte.add_argument("--local", metavar="DIR", help="base descompactada (padrão: data/cnes/raw/<AAAAMM>, se existir)")
+    fonte.add_argument("--ftp", action="store_true", help="baixa do FTP mesmo havendo base local")
+    args = ap.parse_args(argv)
+
+    os.makedirs(args.saida, exist_ok=True)
+    base = args.local or os.path.join("data", "cnes", "raw", args.competencia)
+    if not args.ftp and (args.local or os.path.isdir(base)):
+        local(args.competencia, args.saida, base)
     else:
-        main(comp, out)
+        baixa(args.competencia, args.saida)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

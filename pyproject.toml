@@ -6,10 +6,17 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "psycopg[binary]>=3.2",
+    "pyspark>=4.0.5,<4.1",
 ]
 
 [project.scripts]
 esus-query = "dw_prenatal.cli:main"
+cnes-recorte = "dw_prenatal.cnes:main"
+staging-extract = "dw_prenatal.staging.extract:main"
+staging-seed = "dw_prenatal.staging.seed:main"
+staging-dump = "dw_prenatal.staging.dump:dump"
+staging-restore = "dw_prenatal.staging.dump:restore"
+dw-load = "dw_prenatal.etl.carga:main"
 
 [build-system]
 requires = ["hatchling"]

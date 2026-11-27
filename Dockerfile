@@ -1,10 +1,21 @@
-FROM python:3.12-slim
+# bookworm: é a versão do Debian que ainda tem o OpenJDK 17.
+FROM python:3.12-slim-bookworm
 COPY --from=ghcr.io/astral-sh/uv:0.8 /uv /uvx /bin/
+
+# Java para o PySpark; curl para o cnes-recorte baixar do FTP do DATASUS.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-17-jre-headless curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Driver JDBC do Postgres baixado no build, para o Spark não depender de download em runtime.
+ARG PG_JDBC_VERSION=42.7.15
+ADD https://repo1.maven.org/maven2/org/postgresql/postgresql/${PG_JDBC_VERSION}/postgresql-${PG_JDBC_VERSION}.jar /opt/jars/postgresql.jar
 
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
-    PATH="/opt/venv/bin:$PATH"
+    PATH="/opt/venv/bin:$PATH" \
+    SPARK_JDBC_JAR=/opt/jars/postgresql.jar
 
 WORKDIR /app
 
