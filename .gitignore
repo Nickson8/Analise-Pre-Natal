@@ -1,0 +1,31 @@
+# --- Agent tooling (local only; partners don't use Claude Code) ---
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+docs/agents/
+.scratch/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Dados brutos baixados (grandes; o recorte de São Carlos é gerado a partir deles) ---
+data/cnes/raw/
+
+# --- Dumps do Staging (circulam pelo Drive privado, nunca pelo git; ADR 0009) ---
+dumps/
+*.dump

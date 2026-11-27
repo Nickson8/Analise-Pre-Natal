@@ -50,7 +50,27 @@ docker compose run --rm app python -c "from dw_prenatal.etl.spark import sessao;
 | `cnes-recorte [AAAAMM] [saída]` | gera o recorte de São Carlos do CNES em `data/cnes/`. Usa `data/cnes/raw/<AAAAMM>/` se existir; senão, ou com `--ftp`, baixa do FTP do DATASUS |
 | `staging-extract [arquivo ...]` | E-SUS → `staging.esus` e tabela `meta` (precisa da VM). Sem argumentos, roda todos os `sql/extracao/*.sql` em ordem; com prefixos (ex.: `07`), só esses |
 | `staging-seed` | CSVs do CNES e da Região Cidadã → `staging.cnes` e `staging.regiao` |
-| `staging-dump` / `staging-restore` | `pg_dump -Fc` do Staging e restauração |
+| `staging-dump [--out arquivo]` | `pg_dump -Fc` do banco `staging` em `dumps/staging-<data de corte>-<data da extração>.dump` |
+| `staging-restore <arquivo>` | apaga e recria o banco `staging` a partir de um dump |
 | `dw-load` | Staging + `data/referencia/` → banco `dw` (PySpark) |
 
-O `staging-dump`/`staging-restore` e o `dw-load` ainda são stubs. O `staging-extract` leva cerca de 12 min e recria cada tabela a cada execução. Os arquivos 30 a 35 (fase 2) leem os ids de `staging.esus.tb_fat_cidadao_pec`, então o `05` precisa ter rodado antes. O `staging-seed` recria as tabelas a cada execução e lê os CSVs a partir da raiz do repositório. Todos rodam com `uv run <comando>` ou `docker compose run --rm app <comando>`.
+O `dw-load` ainda é um stub. O `staging-extract` leva cerca de 12 min e recria cada tabela a cada execução. Os arquivos 30 a 35 (fase 2) leem os ids de `staging.esus.tb_fat_cidadao_pec`, então o `05` precisa ter rodado antes. O `staging-seed` recria as tabelas a cada execução e lê os CSVs a partir da raiz do repositório. Todos rodam com `uv run <comando>` ou `docker compose run --rm app <comando>`.
+
+## Staging para os colegas
+
+Só quem tem acesso à VM roda o `staging-extract`. Os outros integrantes recebem o Staging como dump, na pasta privada do grupo no Google Drive ([ADR 0009](docs/adr/0009-staging-pseudonimizado-e-distribuido-por-dump.md)). O dump nunca vai para o git: a pasta `dumps/` é ignorada.
+
+1. Baixe o `staging-<data de corte>-<data da extração>.dump` mais recente do Drive para a pasta `dumps/` do repositório.
+2. Suba o Postgres e restaure. O `staging-restore` apaga o banco `staging` atual antes de restaurar.
+3. Recarregue o CNES e a Região Cidadã a partir dos CSVs do repositório, que podem ser mais novos que os do dump, e gere o DW.
+
+```sh
+docker compose up -d postgres
+docker compose run --rm app staging-restore dumps/staging-2026-05-12-2026-11-27.dump
+docker compose run --rm app staging-seed
+docker compose run --rm app dw-load
+```
+
+Os dois comandos imprimem a contagem de linhas de cada tabela, para conferir a cópia com a origem. Fora do Docker (`uv run staging-restore ...`), é preciso ter `pg_restore` 16 ou mais novo no PATH (pacote `postgresql-client-16`). Na imagem ele já vem instalado.
+
+Para gerar um dump novo depois de uma extração: `uv run staging-dump`, depois envie o arquivo para o Drive à mão.
