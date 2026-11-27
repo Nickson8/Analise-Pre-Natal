@@ -22,7 +22,7 @@ Medido em 2026-11-15 no backup do E-SUS (PEC 5.4.36, Data de corte 2026-05-12, r
 | 7 | **`tb_cidadao` só tem o endereço atual, e `tl_cidadao` parou em jan/2021.** A revisão "até a Data de referência" de `tl_cidadao` é sempre de 2015–2021 | revisões de 2015-07 a 2021-01 | Não usar `tl_cidadao`. A auditoria `ta_cidadao` guarda a linha inteira a cada inserção (I) ou alteração (U), de 2021 a 2026 | Q6 |
 | 8 | **A Gestante muda de endereço.** Na linha de `ta_cidadao` vigente na Data de referência, o bairro difere do atual em 19,3% das Gestações e o CEP em 22,6%. Outras 4,3% tinham bairro na Data de referência e hoje estão sem | 8.054 Gestações (95,9%) têm linha de auditoria | **Residência = última linha I/U de `ta_cidadao` com `dt_auditoria` ≤ Data de referência** (desempate por `co_seq_tacidadao`); sem linha (4,1%), o `tb_cidadao` atual | Q6 |
 | 9 | **Ficha domiciliar** (`tb_fat_cad_domiciliar`) quase não cobre as Gestantes | 456 Gestações (5,4%); completaria 26 bairros (0,3%) | Fora | Q7 |
-| 10 | **Residência fora de São Carlos** | 40 Gestações (0,5%) na auditoria; 27 (0,3%) no atual | `bairro` e `regiao` = "Outro município" | Q8 |
+| 10 | **Residência fora de São Carlos** | 40 Gestações (0,5%) na auditoria; 27 (0,3%) no atual. Pela regra da Residência (auditoria, senão atual), 41, das quais 8 nos distritos de Água Vermelha (9269) e Santa Eudóxia (10020), que o PEC cadastra como municípios: 33 de fato fora (medido no Staging em 2026-11-27) | `bairro` e `regiao` = "Outro município"; os distritos contam como São Carlos | Q8 |
 | 11 | **Município nulo** | 208 (2,5%) na auditoria; 500 (6,0%) no atual, quase todas também sem bairro | Tratado como São Carlos. Sem bairro → "Não informado" | Q8 |
 | 12 | **Bairro ou CEP nulos** (atual) | bairro 496 (5,9%), CEP 547 (6,5%) | "Não informado" | modelo (1.4.3), Q9 |
 | 13 | **CEP**: nenhum preenchido fora do formato de 8 dígitos; 25 (0,3%) fora da faixa 13560-000 a 13579-999 | — | Só dígitos, da mesma linha do bairro, sem conferir com o bairro | Q9 |
@@ -75,7 +75,7 @@ Para os códigos 1 a 3, `escolaridade` também vira "Não informado". O código 
 ### Dimensão Localidade Residencial
 
 1. **Linha vigente:** a última linha de `ta_cidadao` do cidadão ativo com `co_tipo_auditoria` em ('I', 'U') e `dt_auditoria::date` ≤ Data de referência, com desempate pelo maior `co_seq_tacidadao`. Sem essa linha, `tb_cidadao`. `no_bairro`, `ds_cep` e `co_localidade_endereco` saem da mesma linha.
-2. **Município:** `co_localidade_endereco` diferente de 10057 (São Carlos) e não nulo → `bairro` = `regiao` = "Outro município". Nulo → tratado como São Carlos.
+2. **Município:** `co_localidade_endereco` não nulo e fora de 10057 (São Carlos), 9269 e 10020 (distritos de Água Vermelha e Santa Eudóxia) → `bairro` = `regiao` = "Outro município". Nulo → tratado como São Carlos.
 3. **`bairro`:** `no_bairro` normalizado (maiúsculas, sem acento, sequências de caracteres que não são letras ou dígitos trocadas por um espaço, sem espaços nas pontas). Vazio → "Não informado" (e `regiao` "Não informado"). A grafia final e a `regiao` seguem as regras do [profiling de bairros](bairros.md).
 4. **`cep`:** só os dígitos de `ds_cep`; vazio → "Não informado".
 

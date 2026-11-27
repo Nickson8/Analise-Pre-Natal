@@ -55,7 +55,7 @@ Linhas e tempos medidos em 2026-11-26 com `select count(*)` sobre cada consulta,
 | 06-problema | `tb_problema` (sem texto livre) | prontuários desses grupos | 38.479 | 2 s |
 | 07-problema-evolucao | `tb_problema_evolucao` + data do atendimento (`tb_atend`) | problemas acima, data ≥ 2021-01-01 | 110.466 | 305 s |
 | 08 a 22 | `tb_ciap`, `tb_cid10`, `tb_escolaridade`, `tb_tipo_gravidez`, `tb_dim_tempo` (≥ 20210101), `tb_dim_cbo`, `tb_dim_ciap`, `tb_dim_cid`, `tb_dim_procedimento`, `tb_dim_equipe`, `tb_equipe`, `tb_tipo_equipe`, `tb_dim_unidade_saude`, `tb_unidade_saude`, `tb_tipo_unidade_saude` | nenhum | 4 a 14.246 cada | ≤ 2 s cada |
-| 23 a 25 | `tb_localidade` (`co_localidade`, `co_uf`, `no_localidade`, `co_ibge`), `tb_uf` (`co_uf`, `co_pais`, `sg_uf`, `no_uf`), `tb_pais` (`co_pais`, `no_pais_portugues`) ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)) | nenhum | 10.864 / 27 / 346 (catálogo) | a medir |
+| 23 a 25 | `tb_localidade` (`co_localidade`, `co_uf`, `no_localidade`, `co_ibge`), `tb_uf` (`co_uf`, `co_pais`, `sg_uf`, `no_uf`), `tb_pais` (`co_pais`, `no_pais_portugues`) ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)) | nenhum | 11.412 / 27 / 346 | ≤ 2 s cada |
 | 30-fat-atendimento-individual | `tb_fat_atendimento_individual` (ids, tempo, CBO, equipe, unidade, participação, tipo de atendimento) | pessoas + data ≥ 2021-01-01 | 223.523 | 28 s |
 | 31-fat-atd-ind-problemas | `tb_fat_atd_ind_problemas` (CIAP, CID) | idem | 245.050 | 21 s |
 | 32-fat-atd-ind-procedimentos | `tb_fat_atd_ind_procedimentos` (procedimento avaliado, CBO, equipe, unidade) | idem | 710.438 | 58 s |
@@ -64,6 +64,8 @@ Linhas e tempos medidos em 2026-11-26 com `select count(*)` sobre cada consulta,
 | 35-fat-proced-atend-proced | `tb_fat_proced_atend_proced` (procedimento, CBO, equipe, unidade) | idem | 464.661 | 32 s |
 
 Os subfatos (31, 32) trazem o mesmo `co_fat_cidadao_pec` e o mesmo `co_dim_tempo` do atendimento pai em 100% das linhas (medido), por isso são filtrados sozinhos, sem juntar com o pai na VM. Tudo somado, a extração leva cerca de 12 min (8,5 na fase 1, quase todo em `07`; 3,3 na fase 2).
+
+Em `tb_localidade`, 5.841 linhas não têm `co_ibge` e as outras 5.571 têm um código IBGE de 7 dígitos distinto cada. São Carlos é `co_localidade = 10057` (`co_ibge` 3548906): o prefixo `left(co_ibge, 6) = '354890'` casa com uma linha só.
 
 `tb_atend_prof_pre_natal` não entra: as consultas se ligam à Gestação pela Gestante e pela janela, não pela ficha de pré-natal. `tb_bairro` e `tb_logradouro` (DNE) também não: o nome canônico já está no de-para.
 
@@ -91,7 +93,7 @@ Lidas direto pelo Spark. As que ainda não existem são criadas na implementaç�
 | `bairros.csv` | `grafia, bairro, regiao, evidencia` | Já existe (303 grafias, [ADR 0010](adr/0010-bairros-por-de-para-manual.md)). `evidencia` não entra no DW |
 | `esperado.csv` | `metrica, valor` | Seção 7 |
 
-Parâmetros fixos no código do ETL: duração máxima 294 dias; A até DUM + 90; 1º trimestre até DUM + 97, 3º a partir de DUM + 196; fusão com DUMs a até 30 dias; aborto por IG < 22 semanas (154 dias) e código até fim + 30 dias; idade plausível de 10 a 55 anos; município de São Carlos no PEC `co_localidade_endereco = 10057`; CEP de distrito 13578 (Região 8) e 13579 (Região 9); participação presencial `co_dim_tp_particip_cidadao ∈ {1, 3}`; escuta inicial `co_dim_tipo_atendimento = 5`; faixas de idade da seção 5.7.
+Parâmetros fixos no código do ETL: duração máxima 294 dias; A até DUM + 90; 1º trimestre até DUM + 97, 3º a partir de DUM + 196; fusão com DUMs a até 30 dias; aborto por IG < 22 semanas (154 dias) e código até fim + 30 dias; idade plausível de 10 a 55 anos; município de São Carlos no PEC `co_localidade_endereco = 10057`, mais os distritos Água Vermelha (9269) e Santa Eudóxia (10020), que o PEC cadastra como municípios; CEP de distrito 13578 (Região 8) e 13579 (Região 9); participação presencial `co_dim_tp_particip_cidadao ∈ {1, 3}`; escuta inicial `co_dim_tipo_atendimento = 5`; faixas de idade da seção 5.7.
 
 **Nomes de lugar do E-SUS** (`no_localidade`, `no_uf`, `no_pais_portugues`, em maiúsculas na fonte): gravados com a primeira letra de cada palavra em maiúscula e "da", "de", "do", "das", "dos" e "e" em minúsculas ("SÃO CARLOS" → "São Carlos").
 
@@ -198,22 +200,22 @@ Fonte: Residência da Gestação (4.2) + `bairros.csv` + `esus.tb_localidade`, `
 | `cep` | Só os dígitos de `ds_cep` | Vazio → "Não informado" |
 | `bairro` | Ver a ordem abaixo | |
 | `regiao` | Ver a ordem abaixo | |
-| `cidade` | `co_localidade_endereco` da mesma linha → `tb_localidade.no_localidade`; nulo → 10057 (São Carlos) | Código sem par em `tb_localidade` → "Não informado" |
+| `cidade` | `co_localidade_endereco` da mesma linha → `tb_localidade.no_localidade`; nulo, 9269 ou 10020 (distritos) → 10057 (São Carlos) | Código sem par em `tb_localidade` → "Não informado" |
 | `estado` | `tb_localidade.co_uf` → `tb_uf.no_uf` | idem |
 | `pais` | `tb_uf.co_pais` → `tb_pais.no_pais_portugues` | idem |
 
 Ordem, aplicada à linha da Residência:
 
-1. **Outro município:** `co_localidade_endereco` não nulo e ≠ 10057 → `bairro` = `regiao` = "Outro município". Município nulo é tratado como São Carlos.
+1. **Outro município:** `co_localidade_endereco` não nulo e fora de {10057, 9269, 10020} → `bairro` = `regiao` = "Outro município". Município nulo é tratado como São Carlos. Os distritos de Água Vermelha (9269) e Santa Eudóxia (10020) são de São Carlos, embora o PEC os cadastre como municípios: seguem as regras 2 a 4 (região pelo CEP de distrito ou pelo de-para) e têm `cidade` São Carlos.
 2. **Grafia:** `no_bairro` em maiúsculas, sem acento, com cada sequência de caracteres que não são letras ou dígitos trocada por um espaço, sem espaços nas pontas. Vazia → `bairro` = `regiao` = "Não informado".
 3. **`bairro`** = coluna `bairro` de `bairros.csv` para a grafia. Grafia ausente do de-para → a própria grafia, e ela é listada em `dw.conferencia`.
 4. **`regiao`:** CEP começando com 13578 → "Região 8"; 13579 → "Região 9"; senão, a coluna `regiao` do de-para ("Região 1" a "Região 9" ou "Não mapeado"); grafia ausente → "Não mapeado".
 
-`cidade`, `estado` e `pais` com os nomes formatados como no fim da seção 3. Na residência em outro município, `bairro` e `regiao` são "Outro município" e `cidade`/`estado`/`pais` são os reais ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)); por isso, agrupar sempre pelo caminho completo da hierarquia.
+`cidade`, `estado` e `pais` com os nomes formatados como no fim da seção 3. Na residência em outro município, `bairro` e `regiao` são "Outro município" e `cidade`/`estado`/`pais` são os reais ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)); por isso, agrupar sempre pelo caminho completo da hierarquia. A hierarquia é estrita pelo caminho, não pelo nome: há municípios homônimos em estados diferentes (`tb_localidade` tem São Carlos em RO, RS, SC e SP), e cada combinação é um membro. Nas Gestações carregadas, nenhum nome de cidade aparece em dois estados (medido).
 
 Membros: as combinações (`cep`, `bairro`, `regiao`, `cidade`, `estado`, `pais`) das Gestações carregadas, mais o membro 0.
 
-Qualidade: 40 Gestações em "Outro município"; 424 "Não mapeado" (5,2% das 8.131 de São Carlos com bairro; Vila Izabel e área rural são os maiores); bairro na Data de referência difere do atual em 19,3%.
+Qualidade: 33 Gestações em "Outro município" (24 municípios); 424 "Não mapeado" (5,2% das 8.139 de São Carlos com bairro; Vila Izabel e área rural são os maiores); bairro na Data de referência difere do atual em 19,3%.
 
 ### 5.4 Unidade
 
@@ -340,10 +342,10 @@ Ao final, o `dw-load` compara o DW com os valores abaixo, **por igualdade exata*
 | Procedimentos "Consulta de pré-natal" / "Atividade em saúde bucal" / exame | 53.762 / 13.312 / 61.445 | [unidades](profiling/unidades.md) |
 | Unidades (sem o membro 0) / com região mapeada | 39 / 37 | [unidades](profiling/unidades.md), [bairros](profiling/bairros.md) |
 | Gestações com `regiao` "Não mapeado" | 424 | [bairros](profiling/bairros.md) |
-| Gestações com `bairro` "Outro município" | 40 | [Gestante](profiling/gestante.md) |
+| Gestações com `bairro` "Outro município" | 33 | [Gestante](profiling/gestante.md) (distritos como São Carlos) |
 | Gestações com `escolaridade` "Não informado" | 3.918 | [Gestante](profiling/gestante.md) |
 | Gestações com `faixaKey` = 0 | 3 | [Gestante](profiling/gestante.md) |
-| Gestações com `cidade` ≠ "São Carlos" | 40 | igual a "Outro município" |
+| Gestações com `cidade` ≠ "São Carlos" | 33 | igual a "Outro município" |
 | SOMA(`qtdProcedimentos`) = linhas de FatoProcedimento | 128.519 | soma das três categorias acima |
 | Linhas de Características da Gestação / Faixa Etária | 144 / 47 | seções 5.5 e 5.7 |
 | Unidades de atenção primária / especializada | 35 / 4 | [unidades](profiling/unidades.md) |

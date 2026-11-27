@@ -4,7 +4,7 @@ Medido em 2026-11-26 no backup do E-SUS (PEC 5.4.36, Data de corte 2026-05-12, r
 
 ## Resumo
 
-- **O nome exato não basta.** Depois de normalizar (maiúsculas, sem acento, só letras e dígitos), as grafias do E-SUS casam com a lista da Região Cidadã em **51,6%** das 8.131 Gestações de São Carlos com bairro, e só 6 das 39 unidades casam. O que falta é quase todo apelido de um bairro da lista: "CIDADE ARACY" (1.424 Gestações) × "Loteamento de Interesse Social Cidade Aracy", "CONJUNTO HABITACIONAL DOM CONSTANTINO AMSTALDEN" × "Residencial Constantino Amstalden (São Carlos VIII)".
+- **O nome exato não basta.** Depois de normalizar (maiúsculas, sem acento, só letras e dígitos), as grafias do E-SUS casam com a lista da Região Cidadã em **51,6%** das 8.139 Gestações de São Carlos com bairro, e só 6 das 39 unidades casam. O que falta é quase todo apelido de um bairro da lista: "CIDADE ARACY" (1.424 Gestações) × "Loteamento de Interesse Social Cidade Aracy", "CONJUNTO HABITACIONAL DOM CONSTANTINO AMSTALDEN" × "Residencial Constantino Amstalden (São Carlos VIII)".
 - **Método:** um de-para manual e versionado, [`data/referencia/bairros.csv`](../../data/referencia/bairros.csv), com 303 grafias (`grafia, bairro, regiao, evidencia`), lido pelo PySpark num lookup exato. Não há casamento aproximado em tempo de execução ([ADR 0010](../adr/0010-bairros-por-de-para-manual.md)).
 - **Vocabulário:** o `bairro` canônico é a grafia do DNE (`tb_bairro`) quando ela existe. Sem ela, vale o nome da Região Cidadã e, sem nenhum dos dois, a grafia normalizada. As 290 grafias da Residência viram **190 bairros**.
 - **Distritos pelo CEP:** 13578 = Água Vermelha (Região 8), 13579 = Santa Eudóxia (Região 9), seja qual for o bairro digitado. Nenhum outro bairro usa esses prefixos.
@@ -14,13 +14,13 @@ Medido em 2026-11-26 no backup do E-SUS (PEC 5.4.36, Data de corte 2026-05-12, r
 
 ### Residência da Gestação
 
-Base: 8.131 Gestações com Residência em São Carlos (município 10057 ou nulo) e bairro preenchido ([28](bairros/28-bairros-residencia-distribuicao.md)). As sem bairro ficam "Não informado", e as de outro município, "Outro município" ([profiling de Gestante](gestante.md)). Nenhuma das duas entra no casamento.
+Base: 8.139 Gestações com Residência em São Carlos (município 10057, nulo ou um dos distritos 9269 e 10020) e bairro preenchido ([28](bairros/28-bairros-residencia-distribuicao.md)). A medição original (8.131) deixava de fora as 8 Gestações cujo cadastro aponta para os distritos como municípios; os números abaixo já as incluem (recalculado no Staging em 2026-11-27). As sem bairro ficam "Não informado", e as de outro município, "Outro município" ([profiling de Gestante](gestante.md)). Nenhuma das duas entra no casamento.
 
 | Como a região foi atribuída | Gestações | % |
 |---|---|---|
 | Nome igual ao da Região Cidadã | 4.196 | 51,6 |
-| Apelido evidente (prefixo, abreviação, numeração, erro de digitação) | 3.334 | 41,0 |
-| CEP de distrito (13578, 13579) | 177 | 2,2 |
+| Apelido evidente (prefixo, abreviação, numeração, erro de digitação) | 3.335 | 41,0 |
+| CEP de distrito (13578, 13579) | 184 | 2,3 |
 | **Não mapeado** | 424 | 5,2 |
 
 | Região | Gestações |
@@ -32,8 +32,8 @@ Base: 8.131 Gestações com Residência em São Carlos (município 10057 ou nulo
 | Região 5 | 631 |
 | Região 6 | 1.321 |
 | Região 7 | 2.645 |
-| Região 8 (Água Vermelha) | 90 |
-| Região 9 (Santa Eudóxia) | 98 |
+| Região 8 (Água Vermelha) | 96 |
+| Região 9 (Santa Eudóxia) | 100 |
 | Não mapeado | 424 |
 
 Os maiores "Não mapeado": Vila Izabel (187), Área rural de São Carlos (152), Residencial Santo Antônio (30), Loteamento Residencial Ipê-Mirim (23). Os demais têm até 3 Gestações cada.
