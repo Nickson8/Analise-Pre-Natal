@@ -1,10 +1,74 @@
-"""dw-load: gera o banco dw a partir do Staging (PySpark). Stub até o ticket 05."""
+"""dw-load: Staging + data/referencia/ → banco dw (PySpark).
+
+Carga completa a cada execução (especificação do ETL, seção 1): recria o esquema dw pelo DDL
+de sql/dw/, grava as dimensões e depois os fatos por JDBC em modo append e, no fim, roda a
+conferência (seção 7). Divergências da conferência não fazem a carga falhar.
+Os caminhos são relativos à raiz do repositório (rode a partir dela).
+"""
 
 from __future__ import annotations
 
 import sys
+import time
+from pathlib import Path
+
+from pyspark.sql import DataFrame
+
+from dw_prenatal import pg
+from dw_prenatal.etl import conferencia
+from dw_prenatal.etl.dimensoes import tipo_procedimento
+from dw_prenatal.etl.spark import data_corte, sessao
+
+DDL = Path("sql/dw")
+
+
+def recriar_esquema() -> None:
+    arquivos = sorted(DDL.glob("*.sql"))
+    if not arquivos:
+        raise FileNotFoundError(f"nenhum DDL em {DDL}")
+    with pg.connect("dw") as conn, conn.cursor() as cur:
+        for arquivo in arquivos:
+            cur.execute(arquivo.read_text(encoding="utf-8"))
+    print(f"esquema dw recriado ({', '.join(a.name for a in arquivos)})", flush=True)
+
+
+def gravar(df: DataFrame, tabela: str) -> int:
+    """Append por JDBC numa tabela já criada pelo DDL. As colunas do DataFrame têm os nomes do
+    modelo (dataKey...); no Postgres eles estão em minúsculas, então vão em minúsculas."""
+    url, props = pg.jdbc("dw")
+    props = props | {"reWriteBatchedInserts": "true"}
+    df = df.toDF(*[c.lower() for c in df.columns])
+    t = time.monotonic()
+    df.write.option("batchsize", 10_000).jdbc(url, tabela, mode="append", properties=props)
+    with pg.connect("dw") as conn, conn.cursor() as cur:
+        cur.execute(f"SELECT count(*) FROM {tabela}")
+        n = cur.fetchone()[0]
+    print(f"{tabela}: {n} linhas em {time.monotonic() - t:.1f} s", flush=True)
+    return n
 
 
 def main() -> int:
-    print("dw-load: ainda não implementado", file=sys.stderr)
-    return 2
+    inicio = time.monotonic()
+    try:
+        spark = sessao("dw-load")
+        corte = data_corte(spark)
+        print(f"data de corte: {corte}", flush=True)
+        recriar_esquema()
+
+        # Dimensões, depois fatos (as FKs exigem essa ordem).
+        dimensoes = [
+            (tipo_procedimento.TABELA, tipo_procedimento.construir(spark)),
+        ]
+        for tabela, df in dimensoes:
+            gravar(df, tabela)
+
+        conferencia.conferir()
+    except Exception as e:  # noqa: BLE001 - erros do Spark, do banco e de configuração
+        print(f"dw-load: erro: {type(e).__name__}: {e}", file=sys.stderr)
+        return 1
+    print(f"dw-load: concluído em {time.monotonic() - inicio:.0f} s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

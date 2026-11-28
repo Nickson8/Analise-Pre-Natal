@@ -1,0 +1,16 @@
+co_escolaridade,escolaridade,nivelEnsino,educacao,modalidade
+1,Não informado,Não informado,Não informado,Não informado
+2,Não informado,Não informado,Não informado,Não informado
+3,Não informado,Não informado,Não informado,Não informado
+4,Ensino Fundamental 1ª a 4ª séries,Fundamental,Educação básica,Regular
+5,Ensino Fundamental 5ª a 8ª séries,Fundamental,Educação básica,Regular
+6,Ensino Fundamental Completo,Fundamental,Educação básica,Regular
+7,Ensino Fundamental Especial,Fundamental,Educação básica,Especial
+8,Ensino Fundamental EJA - séries iniciais (Supletivo 1ª a 4ª),Fundamental,Educação básica,EJA
+9,Ensino Fundamental EJA - séries finais (Supletivo 5ª a 8ª),Fundamental,Educação básica,EJA
+10,"Ensino Médio, Médio 2º Ciclo (Científico, Técnico e etc)",Médio,Educação básica,Regular
+11,Ensino Médio Especial,Médio,Educação básica,Especial
+12,Ensino Médio EJA (Supletivo),Médio,Educação básica,EJA
+13,"Superior, Aperfeiçoamento, Especialização, Mestrado, Doutorado",Superior,Educação superior,Regular
+14,"Alfabetização para Adultos (Mobral, etc)",Fundamental,Educação básica,EJA
+15,Nenhum,Nenhum,Nenhuma,Não se aplica

@@ -54,7 +54,9 @@ docker compose run --rm app python -c "from dw_prenatal.etl.spark import sessao;
 | `staging-restore <arquivo>` | apaga e recria o banco `staging` a partir de um dump |
 | `dw-load` | Staging + `data/referencia/` → banco `dw` (PySpark) |
 
-O `dw-load` ainda é um stub. O `staging-extract` leva cerca de 12 min e recria cada tabela a cada execução. Os arquivos 30 a 35 (fase 2) leem os ids de `staging.esus.tb_fat_cidadao_pec`, então o `05` precisa ter rodado antes. O `staging-seed` recria as tabelas a cada execução e lê os CSVs a partir da raiz do repositório. Todos rodam com `uv run <comando>` ou `docker compose run --rm app <comando>`.
+O `dw-load` recria o esquema `dw` a cada execução (DDL em `sql/dw/`), grava as dimensões e depois os fatos e termina com a conferência: compara o DW com `data/referencia/esperado.csv` e grava cada divergência em `dw.conferencia`, com aviso no terminal, sem falhar. Por enquanto só carrega a dimensão Tipo de Procedimento, então as métricas que dependem das outras partes aparecem como divergência.
+
+O `staging-extract` leva cerca de 12 min e recria cada tabela a cada execução. Os arquivos 30 a 35 (fase 2) leem os ids de `staging.esus.tb_fat_cidadao_pec`, então o `05` precisa ter rodado antes. O `staging-seed` recria as tabelas a cada execução e lê os CSVs a partir da raiz do repositório. Todos rodam com `uv run <comando>` ou `docker compose run --rm app <comando>`.
 
 ## Staging para os colegas
 
