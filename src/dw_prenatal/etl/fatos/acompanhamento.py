@@ -6,8 +6,9 @@ idadeDesfecho = anos completos da Gestante na Data de referência, nula fora de 
 lugarKey = Localidade Residencial da Residência da Gestação (0 sem Residência).
 Consultas de pré-natal (etl/consultas.py): qtdConsultas, igPrimeiraConsulta, cumpreA, cumpreB e
 unidadeKey da primeira consulta; sem consulta → 0, nula, 0, 0 e 0.
+Atividades em saúde bucal (etl/saude_bucal.py): cumpreK; sem atividade → 0.
 
-Ainda sem saúde bucal e exames (tickets 09 e 10): cumpreG, cumpreH e cumpreK = 0.
+Ainda sem exames (ticket 10): cumpreG e cumpreH = 0.
 """
 
 from __future__ import annotations
@@ -35,9 +36,9 @@ def pontuacao_c3() -> Column:
 
 
 def construir(spark: SparkSession, gestacoes: DataFrame, dim_data: DataFrame, lugares: DataFrame,
-              consultas: DataFrame, unidades: DataFrame) -> DataFrame:
+              consultas: DataFrame, bucal: DataFrame, unidades: DataFrame) -> DataFrame:
     """`lugares`: idGestacao, lugarKey (localidade_residencial.chave); `consultas`: consultas.por_gestacao;
-    `unidades`: co_dim_unidade → unidadeKey (unidade.chave)."""
+    `bucal`: saude_bucal.por_gestacao; `unidades`: co_dim_unidade → unidadeKey (unidade.chave)."""
     datas = dim_data.select(F.col("dia").alias("fim"), "dataKey")
     f = caracteristicas_gestacao.chave(spark, caracteristicas_gestacao.atributos(gestacoes))
     f = escolaridade.chave(spark, f)
@@ -47,7 +48,7 @@ def construir(spark: SparkSession, gestacoes: DataFrame, dim_data: DataFrame, lu
     f = f.join(datas, "fim", "left")
     f = f.join(lugares, "idGestacao", "left").withColumn("lugarKey", F.coalesce("lugarKey", F.lit(0)))
     c = consultas.join(F.broadcast(unidades), "co_dim_unidade", "left").drop("co_dim_unidade")
-    f = f.join(c, "idGestacao", "left")
+    f = f.join(c, "idGestacao", "left").join(bucal, "idGestacao", "left")
     f = (f.withColumn("unidadeKey", F.coalesce("unidadeKey", F.lit(0)))
          .withColumn("acompanhamento", F.lit(1))
          .withColumn("qtdConsultas", F.coalesce("qtdConsultas", F.lit(0)))
@@ -55,6 +56,6 @@ def construir(spark: SparkSession, gestacoes: DataFrame, dim_data: DataFrame, lu
          .withColumn("cumpreB", F.coalesce("cumpreB", F.lit(0)))
          .withColumn("cumpreG", F.lit(0))
          .withColumn("cumpreH", F.lit(0))
-         .withColumn("cumpreK", F.lit(0))
+         .withColumn("cumpreK", F.coalesce("cumpreK", F.lit(0)))
          .withColumn("pontuacaoC3", pontuacao_c3()))
     return f.select(*COLUNAS)
