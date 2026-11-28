@@ -9,7 +9,7 @@ cumpre_b,3984
 cumpre_k,4708
 cumpre_g,4910
 cumpre_h,2719
-procedimentos_consulta,53762
+procedimentos_consulta,53721
 procedimentos_saude_bucal,13312
 procedimentos_exame,61445
 unidades,39
@@ -21,8 +21,8 @@ gestacoes_regiao_9,100
 gestacoes_escolaridade_nao_informado,3922
 gestacoes_faixa_0,3
 gestacoes_cidade_nao_sao_carlos,33
-soma_qtd_procedimentos,128519
-linhas_fato_procedimento,128519
+soma_qtd_procedimentos,128478
+linhas_fato_procedimento,128478
 linhas_caracteristicas_gestacao,144
 linhas_faixa_etaria,47
 unidades_atencao_primaria,35

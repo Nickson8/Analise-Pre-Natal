@@ -15,6 +15,10 @@ from dw_prenatal.etl.spark import referencia, staging
 TABELA = "dw.dim_tipo_procedimento"
 MEMBROS = 23
 COLUNAS = ["procKey", "codigo", "descricao", "categoria", "grupo", "agravo", "boaPratica"]
+# Membros sem código SIGTAP (codigo = "Não se aplica"): identificados pela descricao.
+SEM_CODIGO = "Não se aplica"
+CONSULTA = "Consulta de pré-natal"
+SAUDE_BUCAL = "Atividade em saúde bucal"
 
 
 def construir(spark: SparkSession) -> DataFrame:
@@ -37,3 +41,10 @@ def construir(spark: SparkSession) -> DataFrame:
     if n != MEMBROS:
         raise RuntimeError(f"Tipo de Procedimento: {n} membros, esperado {MEMBROS} (tipo-procedimento.csv)")
     return dim
+
+
+def chaves(dim: DataFrame) -> DataFrame:
+    """tipo, procKey: tipo = o código SIGTAP ou, nos membros sem código, a descricao (CONSULTA, SAUDE_BUCAL).
+    É a coluna `tipo` das linhas de Procedimento (fatos/procedimento.py)."""
+    return dim.select(F.when(F.col("codigo") == SEM_CODIGO, F.col("descricao")).otherwise(F.col("codigo"))
+                      .alias("tipo"), "procKey")

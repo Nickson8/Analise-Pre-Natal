@@ -4,9 +4,10 @@ dataKey = Data de referência (fim); escKey = escolaridade atual da Gestante; ca
 de planejamento, risco, tipoGravidez e desfecho; faixaKey pela idadeDesfecho (0 quando nula);
 idadeDesfecho = anos completos da Gestante na Data de referência, nula fora de 10 a 55;
 lugarKey = Localidade Residencial da Residência da Gestação (0 sem Residência).
+Consultas de pré-natal (etl/consultas.py): qtdConsultas, igPrimeiraConsulta, cumpreA, cumpreB e
+unidadeKey da primeira consulta; sem consulta → 0, nula, 0, 0 e 0.
 
-Ainda sem Procedimentos (tickets 08 a 10): unidadeKey = 0, qtdConsultas = 0, igPrimeiraConsulta
-nula e cumpreA..K = 0. pontuacaoC3 já usa a fórmula.
+Ainda sem saúde bucal e exames (tickets 09 e 10): cumpreG, cumpreH e cumpreK = 0.
 """
 
 from __future__ import annotations
@@ -33,8 +34,10 @@ def pontuacao_c3() -> Column:
     return 10 * F.col("cumpreA") + 9 * (F.col("cumpreB") + F.col("cumpreG") + F.col("cumpreH") + F.col("cumpreK"))
 
 
-def construir(spark: SparkSession, gestacoes: DataFrame, dim_data: DataFrame, lugares: DataFrame) -> DataFrame:
-    """`lugares`: idGestacao, lugarKey (localidade_residencial.chave)."""
+def construir(spark: SparkSession, gestacoes: DataFrame, dim_data: DataFrame, lugares: DataFrame,
+              consultas: DataFrame, unidades: DataFrame) -> DataFrame:
+    """`lugares`: idGestacao, lugarKey (localidade_residencial.chave); `consultas`: consultas.por_gestacao;
+    `unidades`: co_dim_unidade → unidadeKey (unidade.chave)."""
     datas = dim_data.select(F.col("dia").alias("fim"), "dataKey")
     f = caracteristicas_gestacao.chave(spark, caracteristicas_gestacao.atributos(gestacoes))
     f = escolaridade.chave(spark, f)
@@ -43,12 +46,13 @@ def construir(spark: SparkSession, gestacoes: DataFrame, dim_data: DataFrame, lu
     f = faixa_etaria.chave(spark, f, "idadeDesfecho")
     f = f.join(datas, "fim", "left")
     f = f.join(lugares, "idGestacao", "left").withColumn("lugarKey", F.coalesce("lugarKey", F.lit(0)))
-    f = (f.withColumn("unidadeKey", F.lit(0))
+    c = consultas.join(F.broadcast(unidades), "co_dim_unidade", "left").drop("co_dim_unidade")
+    f = f.join(c, "idGestacao", "left")
+    f = (f.withColumn("unidadeKey", F.coalesce("unidadeKey", F.lit(0)))
          .withColumn("acompanhamento", F.lit(1))
-         .withColumn("qtdConsultas", F.lit(0))
-         .withColumn("igPrimeiraConsulta", F.lit(None).cast("int"))
-         .withColumn("cumpreA", F.lit(0))
-         .withColumn("cumpreB", F.lit(0))
+         .withColumn("qtdConsultas", F.coalesce("qtdConsultas", F.lit(0)))
+         .withColumn("cumpreA", F.coalesce("cumpreA", F.lit(0)))
+         .withColumn("cumpreB", F.coalesce("cumpreB", F.lit(0)))
          .withColumn("cumpreG", F.lit(0))
          .withColumn("cumpreH", F.lit(0))
          .withColumn("cumpreK", F.lit(0))

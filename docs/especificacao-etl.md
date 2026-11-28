@@ -339,7 +339,7 @@ Ao final, o `dw-load` compara o DW com os valores abaixo, **por igualdade exata*
 | `desfecho` Parto / Aborto / Em curso / Não informado | 6.235 / 955 / 839 / 370 | [gestação](profiling/gestacao.md) |
 | `cumpreA` / `cumpreB` / `cumpreK` = 1 | 6.874 / 3.984 / 4.708 | [consultas e saúde bucal](profiling/consultas-bucal.md) |
 | `cumpreG` / `cumpreH` = 1 | 4.910 / 2.719 | [exames](profiling/exames.md) |
-| Procedimentos "Consulta de pré-natal" / "Atividade em saúde bucal" / exame | 53.762 / 13.312 / 61.445 | [unidades](profiling/unidades.md) |
+| Procedimentos "Consulta de pré-natal" / "Atividade em saúde bucal" / exame | 53.721 / 13.312 / 61.445 | [unidades](profiling/unidades.md) (53.762 consultas): a consulta 27 contou (Gestação, dia, unidade), e 41 (Gestação, dia) têm duas unidades; com um Procedimento por (Gestação, dia) (4.3), são 53.721 |
 | Unidades (sem o membro 0) / com região mapeada | 39 / 37 | [unidades](profiling/unidades.md), [bairros](profiling/bairros.md) |
 | Gestações com `regiao` "Não mapeado" | 424 | [bairros](profiling/bairros.md) |
 | Gestações com `bairro` "Outro município" | 33 | [Gestante](profiling/gestante.md) (distritos como São Carlos) |
@@ -347,7 +347,7 @@ Ao final, o `dw-load` compara o DW com os valores abaixo, **por igualdade exata*
 | Gestações com `escolaridade` "Não informado" | 3.922 | [Gestante](profiling/gestante.md): 3.914 nulas + 8 com códigos 1 a 3, pelo cidadão ativo (5.2) |
 | Gestações com `faixaKey` = 0 | 3 | [Gestante](profiling/gestante.md) |
 | Gestações com `cidade` ≠ "São Carlos" | 33 | igual a "Outro município" |
-| SOMA(`qtdProcedimentos`) = linhas de FatoProcedimento | 128.519 | soma das três categorias acima |
+| SOMA(`qtdProcedimentos`) = linhas de FatoProcedimento | 128.478 | soma das três categorias acima |
 | Linhas de Características da Gestação / Faixa Etária | 144 / 47 | seções 5.5 e 5.7 |
 | Unidades de atenção primária / especializada | 35 / 4 | [unidades](profiling/unidades.md) |
 
