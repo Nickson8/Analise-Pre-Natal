@@ -15,8 +15,10 @@ from pathlib import Path
 from pyspark.sql import DataFrame
 
 from dw_prenatal import pg
-from dw_prenatal.etl import conferencia
-from dw_prenatal.etl.dimensoes import tipo_procedimento
+from dw_prenatal.etl import conferencia, gestacao
+from dw_prenatal.etl.dimensoes import (caracteristicas_gestacao, data, escolaridade, faixa_etaria,
+                                       nao_informado, tipo_procedimento)
+from dw_prenatal.etl.fatos import acompanhamento
 from dw_prenatal.etl.spark import data_corte, sessao
 
 DDL = Path("sql/dw")
@@ -55,12 +57,29 @@ def main() -> int:
         print(f"data de corte: {corte}", flush=True)
         recriar_esquema()
 
+        gestacoes = gestacao.construir(spark, corte)
+        print(f"gestações: {gestacoes.count()}", flush=True)
+        dim_data = data.construir(spark, gestacoes).cache()
+
         # Dimensões, depois fatos (as FKs exigem essa ordem).
         dimensoes = [
+            (data.TABELA, dim_data),
+            (escolaridade.TABELA, escolaridade.construir(spark)),
+            (caracteristicas_gestacao.TABELA, caracteristicas_gestacao.construir(spark)),
+            (faixa_etaria.TABELA, faixa_etaria.construir(spark)),
             (tipo_procedimento.TABELA, tipo_procedimento.construir(spark)),
+            # Só o membro 0 até os tickets 07 (Localidade) e 08 (Unidade).
+            ("dw.dim_localidade_residencial", nao_informado.membro_zero(
+                spark, ["lugarKey", "cep", "bairro", "regiao", "cidade", "estado", "pais"])),
+            ("dw.dim_unidade", nao_informado.membro_zero(
+                spark, ["unidadeKey", "codigoCNES", "nome", "tipoUnidade", "nivelAtencao", "cepUnidade",
+                        "ruaUnidade", "numeroUnidade", "bairroUnidade", "regiaoUnidade", "cidadeUnidade",
+                        "estadoUnidade", "paisUnidade"])),
         ]
         for tabela, df in dimensoes:
             gravar(df, tabela)
+
+        gravar(acompanhamento.construir(spark, gestacoes, dim_data), acompanhamento.TABELA)
 
         conferencia.conferir()
     except Exception as e:  # noqa: BLE001 - erros do Spark, do banco e de configuração

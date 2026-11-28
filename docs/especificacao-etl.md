@@ -93,7 +93,7 @@ Lidas direto pelo Spark. As que ainda não existem são criadas na implementaç�
 | `bairros.csv` | `grafia, bairro, regiao, evidencia` | Já existe (303 grafias, [ADR 0010](adr/0010-bairros-por-de-para-manual.md)). `evidencia` não entra no DW |
 | `esperado.csv` | `metrica, valor` | Seção 7 |
 
-Parâmetros fixos no código do ETL: duração máxima 294 dias; A até DUM + 90; 1º trimestre até DUM + 97, 3º a partir de DUM + 196; fusão com DUMs a até 30 dias; aborto por IG < 22 semanas (154 dias) e código até fim + 30 dias; idade plausível de 10 a 55 anos; município de São Carlos no PEC `co_localidade_endereco = 10057`, mais os distritos Água Vermelha (9269) e Santa Eudóxia (10020), que o PEC cadastra como municípios; CEP de distrito 13578 (Região 8) e 13579 (Região 9); participação presencial `co_dim_tp_particip_cidadao ∈ {1, 3}`; escuta inicial `co_dim_tipo_atendimento = 5`; faixas de idade da seção 5.7.
+Parâmetros fixos no código do ETL: duração máxima 294 dias; A até DUM + 90; 1º trimestre até DUM + 97, 3º a partir de DUM + 196; fusão com DUMs a até 30 dias; aborto por IG < 22 semanas (154 dias) e código até fim + 30 dias; idade plausível de 10 a 55 anos; município de São Carlos no PEC `co_localidade_endereco = 10057`, mais os distritos Água Vermelha (9269) e Santa Eudóxia (10020), que o PEC cadastra como municípios; CEP de distrito 13578 (Região 8) e 13579 (Região 9); participação presencial `co_dim_tp_particip_cidadao ∈ {1, 3}`; escuta inicial `co_dim_tipo_atendimento = 5`; faixas de idade da seção 5.7. As datas do pré-natal (`timestamptz`) viram dia no fuso `America/Sao_Paulo`.
 
 **Nomes de lugar do E-SUS** (`no_localidade`, `no_uf`, `no_pais_portugues`, em maiúsculas na fonte): gravados com a primeira letra de cada palavra em maiúscula e "da", "de", "do", "das", "dos" e "e" em minúsculas ("SÃO CARLOS" → "São Carlos").
 
@@ -188,7 +188,7 @@ Fonte: Gestante → `esus.tb_cidadao.co_escolaridade` atual → `escolaridade.cs
 - Membros: o domínio inteiro do de-para, deduplicado (13 linhas: "Não informado" com chave 0 e os códigos 4 a 15 pela ordem do código).
 - `escolaridade` = descrição do E-SUS (`tb_escolaridade.no_escolaridade`), igual à coluna do CSV.
 - `educacao` segue a LDB (art. 21): Fundamental e Médio são "Educação básica"; Superior, "Educação superior" ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)).
-- Qualidade: nula em 3.918 Gestações (46,6%); código 14 não aparece.
+- Qualidade: nula em 3.914 Gestações (46,6%) e códigos 1 a 3 em 8, então 3.922 no membro "Não informado"; código 14 não aparece. (O profiling mediu 3.918 nulos com o cidadão da cópia escolhida, que em 15 Gestações é inativo; a Gestante é o cidadão ativo do `grp`, 4.2.)
 
 ### 5.3 Localidade Residencial
 
@@ -343,7 +343,7 @@ Ao final, o `dw-load` compara o DW com os valores abaixo, **por igualdade exata*
 | Unidades (sem o membro 0) / com região mapeada | 39 / 37 | [unidades](profiling/unidades.md), [bairros](profiling/bairros.md) |
 | Gestações com `regiao` "Não mapeado" | 424 | [bairros](profiling/bairros.md) |
 | Gestações com `bairro` "Outro município" | 33 | [Gestante](profiling/gestante.md) (distritos como São Carlos) |
-| Gestações com `escolaridade` "Não informado" | 3.918 | [Gestante](profiling/gestante.md) |
+| Gestações com `escolaridade` "Não informado" | 3.922 | [Gestante](profiling/gestante.md): 3.914 nulas + 8 com códigos 1 a 3, pelo cidadão ativo (5.2) |
 | Gestações com `faixaKey` = 0 | 3 | [Gestante](profiling/gestante.md) |
 | Gestações com `cidade` ≠ "São Carlos" | 33 | igual a "Outro município" |
 | SOMA(`qtdProcedimentos`) = linhas de FatoProcedimento | 128.519 | soma das três categorias acima |
