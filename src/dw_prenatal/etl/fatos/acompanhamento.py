@@ -2,10 +2,11 @@
 
 dataKey = Data de referência (fim); escKey = escolaridade atual da Gestante; caracterKey = combinação
 de planejamento, risco, tipoGravidez e desfecho; faixaKey pela idadeDesfecho (0 quando nula);
-idadeDesfecho = anos completos da Gestante na Data de referência, nula fora de 10 a 55.
+idadeDesfecho = anos completos da Gestante na Data de referência, nula fora de 10 a 55;
+lugarKey = Localidade Residencial da Residência da Gestação (0 sem Residência).
 
-Ainda sem Localidade (ticket 07) nem Procedimentos (tickets 08 a 10): lugarKey e unidadeKey = 0,
-qtdConsultas = 0, igPrimeiraConsulta nula e cumpreA..K = 0. pontuacaoC3 já usa a fórmula.
+Ainda sem Procedimentos (tickets 08 a 10): unidadeKey = 0, qtdConsultas = 0, igPrimeiraConsulta
+nula e cumpreA..K = 0. pontuacaoC3 já usa a fórmula.
 """
 
 from __future__ import annotations
@@ -32,7 +33,8 @@ def pontuacao_c3() -> Column:
     return 10 * F.col("cumpreA") + 9 * (F.col("cumpreB") + F.col("cumpreG") + F.col("cumpreH") + F.col("cumpreK"))
 
 
-def construir(spark: SparkSession, gestacoes: DataFrame, dim_data: DataFrame) -> DataFrame:
+def construir(spark: SparkSession, gestacoes: DataFrame, dim_data: DataFrame, lugares: DataFrame) -> DataFrame:
+    """`lugares`: idGestacao, lugarKey (localidade_residencial.chave)."""
     datas = dim_data.select(F.col("dia").alias("fim"), "dataKey")
     f = caracteristicas_gestacao.chave(spark, caracteristicas_gestacao.atributos(gestacoes))
     f = escolaridade.chave(spark, f)
@@ -40,8 +42,8 @@ def construir(spark: SparkSession, gestacoes: DataFrame, dim_data: DataFrame) ->
         anos_completos(F.to_date("dt_nascimento"), F.col("fim"))))
     f = faixa_etaria.chave(spark, f, "idadeDesfecho")
     f = f.join(datas, "fim", "left")
-    f = (f.withColumn("lugarKey", F.lit(0))
-         .withColumn("unidadeKey", F.lit(0))
+    f = f.join(lugares, "idGestacao", "left").withColumn("lugarKey", F.coalesce("lugarKey", F.lit(0)))
+    f = (f.withColumn("unidadeKey", F.lit(0))
          .withColumn("acompanhamento", F.lit(1))
          .withColumn("qtdConsultas", F.lit(0))
          .withColumn("igPrimeiraConsulta", F.lit(None).cast("int"))

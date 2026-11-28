@@ -343,6 +343,7 @@ Ao final, o `dw-load` compara o DW com os valores abaixo, **por igualdade exata*
 | Unidades (sem o membro 0) / com região mapeada | 39 / 37 | [unidades](profiling/unidades.md), [bairros](profiling/bairros.md) |
 | Gestações com `regiao` "Não mapeado" | 424 | [bairros](profiling/bairros.md) |
 | Gestações com `bairro` "Outro município" | 33 | [Gestante](profiling/gestante.md) (distritos como São Carlos) |
+| Gestações com `regiao` "Região 8" / "Região 9" | 97 / 100 | [bairros](profiling/bairros.md) (96 / 100), pelo cidadão ativo (4.2): a Gestação 4699 não tem cópia do cidadão ativo, e a Residência dele tem CEP 13578 |
 | Gestações com `escolaridade` "Não informado" | 3.922 | [Gestante](profiling/gestante.md): 3.914 nulas + 8 com códigos 1 a 3, pelo cidadão ativo (5.2) |
 | Gestações com `faixaKey` = 0 | 3 | [Gestante](profiling/gestante.md) |
 | Gestações com `cidade` ≠ "São Carlos" | 33 | igual a "Outro município" |
@@ -350,7 +351,7 @@ Ao final, o `dw-load` compara o DW com os valores abaixo, **por igualdade exata*
 | Linhas de Características da Gestação / Faixa Etária | 144 / 47 | seções 5.5 e 5.7 |
 | Unidades de atenção primária / especializada | 35 / 4 | [unidades](profiling/unidades.md) |
 
-Além disso: toda `regiao` do de-para que não for "Não mapeado" precisa vir de um bairro de `regiao.bairros` ou de um CEP de distrito.
+Além disso: toda `regiao` do de-para que não for "Não mapeado" precisa vir de um bairro de `regiao.bairros` ou de um CEP de distrito. O `dw-load` confere por máquina o que dá: a região existe em `regiao.bairros` (ou é de CEP de distrito) e, nas linhas de evidência "exato", o `bairro` normalizado está em `regiao.bairros` com a mesma região. Os apelidos dependem da evidência escrita no CSV. Cada falha e cada grafia ausente do de-para viram uma linha em `dw.conferencia` (`de_para_regiao_sem_evidencia`, `bairro_sem_de_para`).
 
 ## 8. Desvios do modelo da Entrega 1
 

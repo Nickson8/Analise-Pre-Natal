@@ -15,9 +15,9 @@ from pathlib import Path
 from pyspark.sql import DataFrame
 
 from dw_prenatal import pg
-from dw_prenatal.etl import conferencia, gestacao
+from dw_prenatal.etl import bairros, conferencia, gestacao
 from dw_prenatal.etl.dimensoes import (caracteristicas_gestacao, data, escolaridade, faixa_etaria,
-                                       nao_informado, tipo_procedimento)
+                                       localidade_residencial, nao_informado, tipo_procedimento)
 from dw_prenatal.etl.fatos import acompanhamento
 from dw_prenatal.etl.spark import data_corte, sessao
 
@@ -60,6 +60,9 @@ def main() -> int:
         gestacoes = gestacao.construir(spark, corte)
         print(f"gestações: {gestacoes.count()}", flush=True)
         dim_data = data.construir(spark, gestacoes).cache()
+        residencias = localidade_residencial.residencias(spark, gestacoes).cache()
+        dim_lugar = localidade_residencial.construir(spark, residencias)
+        lugares = localidade_residencial.chave(residencias, dim_lugar).cache()
 
         # Dimensões, depois fatos (as FKs exigem essa ordem).
         dimensoes = [
@@ -68,9 +71,8 @@ def main() -> int:
             (caracteristicas_gestacao.TABELA, caracteristicas_gestacao.construir(spark)),
             (faixa_etaria.TABELA, faixa_etaria.construir(spark)),
             (tipo_procedimento.TABELA, tipo_procedimento.construir(spark)),
-            # Só o membro 0 até os tickets 07 (Localidade) e 08 (Unidade).
-            ("dw.dim_localidade_residencial", nao_informado.membro_zero(
-                spark, ["lugarKey", "cep", "bairro", "regiao", "cidade", "estado", "pais"])),
+            (localidade_residencial.TABELA, dim_lugar),
+            # Só o membro 0 até o ticket 08 (Unidade).
             ("dw.dim_unidade", nao_informado.membro_zero(
                 spark, ["unidadeKey", "codigoCNES", "nome", "tipoUnidade", "nivelAtencao", "cepUnidade",
                         "ruaUnidade", "numeroUnidade", "bairroUnidade", "regiaoUnidade", "cidadeUnidade",
@@ -79,9 +81,12 @@ def main() -> int:
         for tabela, df in dimensoes:
             gravar(df, tabela)
 
-        gravar(acompanhamento.construir(spark, gestacoes, dim_data), acompanhamento.TABELA)
+        gravar(acompanhamento.construir(spark, gestacoes, dim_data, lugares), acompanhamento.TABELA)
 
-        conferencia.conferir()
+        conferencia.conferir({
+            "bairro_sem_de_para": localidade_residencial.grafias_sem_de_para(residencias),
+            "de_para_regiao_sem_evidencia": bairros.regioes_sem_evidencia(spark),
+        })
     except Exception as e:  # noqa: BLE001 - erros do Spark, do banco e de configuração
         print(f"dw-load: erro: {type(e).__name__}: {e}", file=sys.stderr)
         return 1

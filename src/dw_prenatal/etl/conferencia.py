@@ -43,6 +43,8 @@ CONSULTAS: dict[str, str] = {
         f"SELECT count(*) FROM {UNID} AND regiaoUnidade NOT IN ('Não mapeado', 'Não informado')",
     "gestacoes_regiao_nao_mapeado": f"SELECT count(*) FROM {LUGAR} WHERE regiao = 'Não mapeado'",
     "gestacoes_outro_municipio": f"SELECT count(*) FROM {LUGAR} WHERE bairro = 'Outro município'",
+    "gestacoes_regiao_8": f"SELECT count(*) FROM {LUGAR} WHERE regiao = 'Região 8'",
+    "gestacoes_regiao_9": f"SELECT count(*) FROM {LUGAR} WHERE regiao = 'Região 9'",
     "gestacoes_escolaridade_nao_informado":
         f"SELECT count(*) FROM {FA} JOIN dw.dim_escolaridade e USING (escKey) "
         "WHERE escolaridade = 'Não informado'",
@@ -76,11 +78,21 @@ def registrar(cur, metrica: str, esperado: Decimal | None = None, obtido: Decima
                 "VALUES (%s, %s, %s, %s, %s)", (metrica, esperado, obtido, diferenca, detalhe))
 
 
-def conferir() -> int:
-    """Roda a conferência e devolve o número de divergências."""
+def conferir(avisos: dict[str, list[str]] | None = None) -> int:
+    """Roda a conferência e devolve o número de divergências.
+
+    `avisos`: casos sem valor esperado, um item por linha (ex.: grafias de bairro ausentes do de-para).
+    Cada item vira uma linha em dw.conferencia (metrica = a chave, detalhe = o item) e conta como
+    divergência.
+    """
     valores = esperado()
     divergencias = 0
     with pg.connect("dw") as conn, conn.cursor() as cur:
+        for metrica, itens in (avisos or {}).items():
+            for item in itens:
+                divergencias += 1
+                print(f"conferência: AVISO {metrica}: {item}", file=sys.stderr)
+                registrar(cur, metrica, detalhe=item)
         for metrica, valor in valores.items():
             cur.execute(CONSULTAS[metrica])
             obtido = Decimal(cur.fetchone()[0])
@@ -89,6 +101,7 @@ def conferir() -> int:
                 print(f"conferência: AVISO {metrica}: esperado {valor}, obtido {obtido} "
                       f"(diferença {obtido - valor:+})", file=sys.stderr)
                 registrar(cur, metrica, valor, obtido)
-    print(f"conferência: {len(valores) - divergencias} de {len(valores)} métricas batem; "
-          f"{divergencias} divergência(s) em dw.conferencia")
+    n_avisos = sum(len(i) for i in (avisos or {}).values())
+    print(f"conferência: {len(valores) - (divergencias - n_avisos)} de {len(valores)} métricas batem; "
+          f"{n_avisos} aviso(s) sem valor esperado; {divergencias} divergência(s) em dw.conferencia")
     return divergencias
