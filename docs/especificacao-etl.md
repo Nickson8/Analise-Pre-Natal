@@ -4,7 +4,7 @@ Especificação fonte→alvo para implementar o ETL. Cobre cada atributo e fato 
 
 **Esta especificação é a fonte das regras do ETL.** Os relatórios de [`docs/profiling/`](profiling/) guardam a evidência (medições, problemas dos dados, alternativas descartadas). As seções "Regras" desses relatórios foram consolidadas aqui. Se houver diferença, vale este documento.
 
-Fechada em 2026-11-26; revisada em 2026-11-27 com as correções do monitor na Entrega 1 ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)). Backup do E-SUS: PEC 5.4.36, **Data de corte 2026-05-12** ([ADR 0001](adr/0001-carga-unica-com-data-de-corte.md)). CNES: competência **202609**. Vocabulário: [`GLOSSARY.md`](../GLOSSARY.md).
+Fechada em 2026-11-26; revisada em 2026-11-27 com as correções do monitor na Entrega 1 ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)) e conferida numa execução limpa em 2026-11-29 (seção 7). Backup do E-SUS: PEC 5.4.36, **Data de corte 2026-05-12** ([ADR 0001](adr/0001-carga-unica-com-data-de-corte.md)). CNES: competência **202609**. Vocabulário: [`GLOSSARY.md`](../GLOSSARY.md).
 
 ## 1. Visão geral
 
@@ -211,7 +211,7 @@ Ordem, aplicada à linha da Residência:
 3. **`bairro`** = coluna `bairro` de `bairros.csv` para a grafia. Grafia ausente do de-para → a própria grafia, e ela é listada em `dw.conferencia`.
 4. **`regiao`:** CEP começando com 13578 → "Região 8"; 13579 → "Região 9"; senão, a coluna `regiao` do de-para ("Região 1" a "Região 9" ou "Não mapeado"); grafia ausente → "Não mapeado".
 
-`cidade`, `estado` e `pais` com os nomes formatados como no fim da seção 3. Na residência em outro município, `bairro` e `regiao` são "Outro município" e `cidade`/`estado`/`pais` são os reais ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)); por isso, agrupar sempre pelo caminho completo da hierarquia. A hierarquia é estrita pelo caminho, não pelo nome: há municípios homônimos em estados diferentes (`tb_localidade` tem São Carlos em RO, RS, SC e SP), e cada combinação é um membro. Nas Gestações carregadas, nenhum nome de cidade aparece em dois estados (medido).
+`cidade`, `estado` e `pais` com os nomes formatados como no fim da seção 3. Na residência em outro município, `bairro` e `regiao` são "Outro município" e `cidade`/`estado`/`pais` são os reais ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)); por isso, agrupar sempre pelo caminho completo da hierarquia. A hierarquia é estrita pelo caminho, não pelo nome: há municípios homônimos em estados diferentes (`tb_localidade` tem São Carlos em RO, RS, SC e SP), e cada combinação é um membro. Nas Gestações carregadas, nenhum nome de cidade aparece em dois estados (medido). Vale o mesmo entre `bairro` e `regiao`: a regra 4 dá a região pelo CEP de distrito antes do de-para, então um nome de bairro pode aparecer em duas regiões. Na carga de 2026-11-29 são 3: CENTRO (Região 5 e, com CEP 13578, Região 8), ÁREA RURAL DE SÃO CARLOS (Não mapeado e, com CEP 13579, Região 9) e DISTRITO DE SANTA EUDÓXIA (Região 9 e, com CEP 13578, Região 8). Na dimensão Unidade, CENTRO aparece na Região 5 e na Região 9 (USF Santa Eudóxia).
 
 Membros: as combinações (`cep`, `bairro`, `regiao`, `cidade`, `estado`, `pais`) das Gestações carregadas, mais o membro 0.
 
@@ -352,6 +352,8 @@ Ao final, o `dw-load` compara o DW com os valores abaixo, **por igualdade exata*
 | Unidades de atenção primária / especializada | 35 / 4 | [unidades](profiling/unidades.md) |
 
 Além disso: toda `regiao` do de-para que não for "Não mapeado" precisa vir de um bairro de `regiao.bairros` ou de um CEP de distrito. O `dw-load` confere por máquina o que dá: a região existe em `regiao.bairros` (ou é de CEP de distrito) e, nas linhas de evidência "exato", o `bairro` normalizado está em `regiao.bairros` com a mesma região. Os apelidos dependem da evidência escrita no CSV. Cada falha e cada grafia ausente do de-para viram uma linha em `dw.conferencia` (`de_para_regiao_sem_evidencia`, `bairro_sem_de_para`).
+
+Execução limpa em 2026-11-29 (`docker compose down -v`, `staging-restore` do dump `staging-2026-05-12-2026-11-27.dump`, `staging-seed`, `dw-load`): 28 de 28 métricas batem, sem grafias fora do de-para, em cerca de 4 min (o `dw-load` leva ~230 s). Também conferido: `pontuacaoC3` igual à fórmula em todas as Gestações; FKs declaradas no DDL, sem órfãs, e todo `idGestacao` de FatoProcedimento existe em FatoAcompanhamento com o mesmo `lugarKey`; `unidadeKey` 0 só nas 31 Gestações sem consulta, `faixaKey` 0 só nas 3 com `idadeDesfecho` nula, nenhum `lugarKey` 0; hierarquias estritas em Faixa Etária, Tipo de Procedimento, Escolaridade, Unidade (`tipoUnidade` ≤ `nivelAtencao`) e Localidade pelo caminho (5.3).
 
 ## 8. Desvios do modelo da Entrega 1
 
