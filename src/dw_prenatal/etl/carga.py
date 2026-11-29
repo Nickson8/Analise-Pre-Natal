@@ -16,7 +16,7 @@ from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
 from dw_prenatal import pg
-from dw_prenatal.etl import bairros, conferencia, consultas, gestacao, saude_bucal
+from dw_prenatal.etl import bairros, conferencia, consultas, exames, gestacao, saude_bucal
 from dw_prenatal.etl.dimensoes import (caracteristicas_gestacao, data, escolaridade, faixa_etaria,
                                        localidade_residencial, tipo_procedimento, unidade)
 from dw_prenatal.etl.fatos import acompanhamento, procedimento
@@ -69,10 +69,12 @@ def main() -> int:
         # Procedimentos: cada tipo entrega as linhas (fatos/procedimento.py). A Unidade recebe as
         # unidades de todas elas (a da primeira consulta é uma das consultas).
         linhas = procedimento.unir(consultas.construir(spark, gestacoes),
-                                   saude_bucal.construir(spark, gestacoes)).cache()
+                                   saude_bucal.construir(spark, gestacoes),
+                                   exames.construir(spark, gestacoes, dim_tipo)).cache()
         print(f"procedimentos: {linhas.count()}", flush=True)
         consultas_gestacao = consultas.por_gestacao(linhas.where(F.col("tipo") == tipo_procedimento.CONSULTA))
         bucal_gestacao = saude_bucal.por_gestacao(linhas.where(F.col("tipo") == tipo_procedimento.SAUDE_BUCAL))
+        exames_gestacao = exames.por_gestacao(linhas, dim_tipo)
         dim_unidade = unidade.construir(spark, linhas)
         unidades = unidade.chave(spark, dim_unidade).cache()
 
@@ -90,7 +92,7 @@ def main() -> int:
             gravar(df, tabela)
 
         gravar(acompanhamento.construir(spark, gestacoes, dim_data, lugares, consultas_gestacao, bucal_gestacao,
-                                        unidades),
+                                        exames_gestacao, unidades),
                acompanhamento.TABELA)
         gravar(procedimento.construir(linhas, dim_data, dim_tipo, unidades, lugares), procedimento.TABELA)
 
