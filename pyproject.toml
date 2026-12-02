@@ -24,3 +24,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/dw_prenatal"]
+
+[dependency-groups]
+graficos = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+]

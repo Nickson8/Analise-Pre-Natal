@@ -316,7 +316,7 @@ Cada faixa quinquenal cabe inteira numa `faixaEtaria`, então a hierarquia é es
 | `cumpreK` | Atividades em saúde bucal | 1 se houver ao menos uma | 0 |
 | `pontuacaoC3` | | 10 × `cumpreA` + 9 × (`cumpreB` + `cumpreG` + `cumpreH` + `cumpreK`) | — |
 
-Não armazenados (calculados na consulta, seção 1.5 da Entrega 1): `mediaC3`, `propA` a `propK`, `propAltoRisco`, `propNaoPlanejada`. Por padrão, só com `desfecho` ∈ {Parto, Não informado} ([ADR 0003](adr/0003-regras-das-boas-praticas-e-desvios-da-nota-c3.md)).
+Não armazenados (calculados na consulta, seção 1.5 da Entrega 1): `mediaC3`, `propA` a `propK`, `propAltoRisco`, `propNaoPlanejada`. Por padrão, só com `desfecho` ∈ {Parto, Não informado} ([ADR 0003](adr/0003-regras-das-boas-praticas-e-desvios-da-nota-c3.md)). A pontuação por período inclui as gestantes e puérperas ativas ([ADR 0012](adr/0012-pontuacao-por-periodo-com-gestantes-ativas.md)).
 
 ### 6.2 FatoProcedimento (uma linha por Procedimento, com fato contador)
 
@@ -372,6 +372,7 @@ Todos registrados em ADR e listados, com o texto novo do relatório, em [`mudanc
 | [0008](adr/0008-regras-no-pyspark-sobre-staging-bruto.md), [0009](adr/0009-staging-pseudonimizado-e-distribuido-por-dump.md) | Arquitetura: regras no Spark, Staging pseudonimizado (com CEP completo) e distribuído por dump |
 | [0010](adr/0010-bairros-por-de-para-manual.md) | Bairros e região por de-para manual, distritos pelo CEP |
 | [0011](adr/0011-correcoes-do-monitor-na-entrega-1.md) | Correções do monitor: `qtdProcedimentos` = 1 em FatoProcedimento; hierarquias completadas (cidade/estado/país em Localidade e Unidade, `nivelAtencao`, `educacao`, `grupo`); dimensão Faixa Etária, fora da bugiganga |
+| [0012](adr/0012-pontuacao-por-periodo-com-gestantes-ativas.md) | A pontuação por período (consulta 6) conta gestantes e puérperas ativas, com os pontos obtidos até o fim do período; não muda a carga |
 
 ## 9. Limitações declaradas
 

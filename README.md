@@ -81,6 +81,10 @@ npm run dev
 
 Abra [localhost:6001](http://localhost:6001).
 
+## Gráficos
+
+As consultas do relatório estão em [`sql/consultas/`](sql/consultas/). Com o DW carregado, `uv run --group graficos python graficos.py` gera as imagens em `data/graficos/`. Para gerar só algumas, passe os números (ex.: `graficos.py 1 4`).
+
 ## Comandos
 
 Rodam com `docker compose run --rm app <comando>` ou, fora do Docker, `uv run <comando>` (exige Java 17 ou 21 para o Spark e `pg_restore` 16 para o restore).

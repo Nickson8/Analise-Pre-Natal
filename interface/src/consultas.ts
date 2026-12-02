@@ -32,7 +32,7 @@ export const consultas = [
   [
     "desempenho",
     "Desempenho Gestacional parcial",
-    "Qual foi a pontuação média (0 a 46 pontos) das residentes em São Carlos e quantas gestações entraram no cálculo em cada quadrimestre de referência?",
+    "Qual foi a pontuação média (0 a 46 pontos) das residentes em São Carlos e quantas gestantes e puérperas estavam ativas em cada quadrimestre?",
     "Pontuação média",
   ],
 ];

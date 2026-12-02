@@ -26,7 +26,7 @@ Gestação com código de aborto registrado durante ela, ou encerrada antes de 2
 _Evitar_: gestação excluída, gestação interrompida
 
 **Gestação em curso**:
-Gestação sem Desfecho cujo prazo de 294 dias a partir da DUM ainda não tinha terminado na Data de corte; fica fora das análises padrão, porque ainda não podia cumprir todas as boas práticas.
+Gestação sem Desfecho cujo prazo de 294 dias a partir da DUM ainda não tinha terminado na Data de corte; fica fora das análises padrão, porque ainda não podia cumprir todas as boas práticas, e só entra na pontuação por período.
 _Evitar_: gestação ativa, gestação aberta, gestação sem Desfecho (uma gestação vencida sem Desfecho não está em curso)
 
 **Data de referência**:
@@ -36,6 +36,10 @@ _Evitar_: data do desfecho (como sinônimo)
 **Residência da Gestação**:
 O endereço que estava no cadastro da Gestante na Data de referência; todos os Procedimentos da Gestação são associados a essa mesma residência, mesmo que a gestante tenha se mudado depois.
 _Evitar_: endereço atual, endereço da gestante (sem data)
+
+**Gestação ativa no período**:
+Gestação, sem aborto, que em algum dia do período estava entre o primeiro Procedimento e a Data de referência + 42 dias (puerpério); é quem conta na pontuação por período.
+_Evitar_: Gestação em curso (que se refere só à Data de corte)
 
 **DUM**:
 Data da última menstruação registrada no pré-natal; base de toda idade gestacional e de todo trimestre.

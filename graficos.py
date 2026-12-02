@@ -1,434 +1,588 @@
-"""Executa as consultas da Seção 3 (sql/consulta*.sql) no DW e gera os gráficos.
+"""Roda as consultas de sql/consultas/ no DW e gera os gráficos em data/graficos/.
 
-Uso:  python graficos.py            (conexão definida em db.py)
-Saída: graficos/*.png e resultados/*.csv
+Uso: uv run --group graficos python graficos.py [1 2 3 4 5 6]
+Sem argumentos, gera todos. A conexão vem do .env (PG_*, DW_DB).
 """
-import sys
 
-sys.stdout.reconfigure(encoding="utf-8")
+import re
+import sys
+from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.ticker as mtick
 import numpy as np
-import pandas as pd
-from matplotlib.colors import LinearSegmentedColormap, to_hex, to_rgb
+from matplotlib.colors import LinearSegmentedColormap, to_rgb
+from matplotlib.patches import FancyBboxPatch, PathPatch, Wedge
+from matplotlib.path import Path as Caminho
+from psycopg.rows import dict_row
 
-from db import ROOT, q, read_sql
+from dw_prenatal import pg
 
-OUT = ROOT / "graficos"
-RES = ROOT / "resultados"
-OUT.mkdir(exist_ok=True)
-RES.mkdir(exist_ok=True)
+RAIZ = Path(__file__).resolve().parent
+SQL = RAIZ / "sql" / "consultas"
+SAIDA = RAIZ / "data" / "graficos"
+DPI = 300
 
-DATA_CORTE = "12/05/2026"
-
-# ---------------------------------------------------------------- estilo
-# Cor institucional do SUS (Manual de identidade visual, 1.05 Cores padrão):
-# Pantone 287C, RGB 0 91 170.
-AZUL_SUS = "#005BAA"
-# Cores complementares escolhidas para ficar na mesma faixa de luminosidade e
-# saturação do azul SUS (OKLCH L 0.46-0.58, C 0.12-0.16) e maximizar a distância
-# entre todos os pares sob protanopia, deuteranopia e tritanopia.
-# Validação (todos os pares): ΔE CVD mínimo 8.9, ΔE normal mínimo 20.4, contraste >= 3:1.
-SERIES = [AZUL_SUS, "#C5521C", "#1A9064", "#8B2979"]  # azul SUS, laranja, verde, vinho
-TEXT, TEXT2, GRID, SURF, MUTED = "#191919", "#666666", "#e6e6e6", "#ffffff", "#c9c9c9"
+# ------------------------------------------------------------------ estilo
+# Paleta validada para daltonismo (todos os pares): ΔE mínimo 9,5; visão normal 17,9.
+ROXO, ROSA, AMARELO, VERDE = "#4F46E5", "#F0526B", "#D99000", "#0EA5A0"
+TINTA, TINTA2, FUNDO, TRILHO = "#1E1B3A", "#6B6887", "#FFFFFF", "#F0EFF8"
+NEUTRO = "#B9B6D3"
+FAIXAS = ["Até 19 anos", "20 a 34 anos", "35 anos ou mais"]
+COR_FAIXA = dict(zip(FAIXAS, (ROSA, ROXO, VERDE)))
 
 
-def tinta(cor, fracao):
-    """Mistura a cor com branco (fracao=1 -> cor pura), como as saturações previstas no manual."""
-    return to_hex(1 - fracao * (1 - np.array(to_rgb(cor))))
+def rampa(nome, *cores):
+    return LinearSegmentedColormap.from_list(nome, cores)
 
 
-# Sequencial: tintas do azul SUS (20% a 100%) e um tom mais escuro para o extremo
-SEQ = LinearSegmentedColormap.from_list(
-    "seq_sus", [tinta(AZUL_SUS, f) for f in (0.15, 0.35, 0.55, 0.75, 1.0)] + ["#00376a"])
-SEQ.set_bad("#efefef")
+RAMPA_ROXA = rampa("roxa", "#EEEDFD", "#A5A0F3", ROXO, "#2A2394")
+RAMPA_ROSA = rampa("rosa", "#FEECEF", "#F8A3B0", ROSA, "#9C1832")
 
 plt.rcParams.update({
-    "figure.facecolor": SURF, "axes.facecolor": SURF, "savefig.facecolor": SURF,
-    "font.family": "DejaVu Sans", "font.size": 10, "text.color": TEXT,
-    "axes.edgecolor": MUTED, "axes.labelcolor": TEXT2, "axes.titlesize": 12,
-    "axes.titleweight": "bold", "axes.titlelocation": "left", "axes.titlepad": 10,
+    "font.family": ["Noto Sans", "DejaVu Sans"], "font.size": 12,
+    "text.color": TINTA, "axes.labelcolor": TINTA2, "xtick.color": TINTA2, "ytick.color": TINTA2,
+    "figure.facecolor": FUNDO, "axes.facecolor": FUNDO,
     "axes.spines.top": False, "axes.spines.right": False,
-    "axes.grid": True, "axes.axisbelow": True, "grid.color": GRID, "grid.linewidth": 0.8,
-    "xtick.color": TEXT2, "ytick.color": TEXT2, "xtick.labelsize": 9, "ytick.labelsize": 9,
-    "legend.frameon": False, "legend.fontsize": 9, "lines.linewidth": 2,
+    "axes.spines.left": False, "axes.spines.bottom": False,
+    "xtick.major.size": 0, "ytick.major.size": 0, "legend.frameon": False,
+    "axes.titlesize": 14, "axes.titleweight": "bold", "axes.titlelocation": "left",
+    "figure.titlesize": 20, "figure.titleweight": "bold",
 })
 
 
-def save(fig, name, note=None):
-    if note:
-        fig.text(0.01, -0.01, note, fontsize=8, color=TEXT2, ha="left", va="top")
-    fig.savefig(OUT / name, dpi=150, bbox_inches="tight")
+# ------------------------------------------------------------------ dados
+def consultar(arquivo):
+    """Resultado (lista de dicts) de cada SELECT do arquivo; pula os \\crosstabview do psql."""
+    texto = (SQL / arquivo).read_text(encoding="utf-8")
+    texto = re.sub(r"--[^\n]*", "", texto)
+    # um SELECT terminado em \crosstabview é só outra orientação do mesmo cubo
+    texto = re.sub(r"select[^;]*?\\crosstabview[^\n]*", "", texto, flags=re.I)
+    resultados = []
+    with pg.connect("dw", row_factory=dict_row) as con:
+        for comando in filter(None, map(str.strip, texto.split(";"))):
+            cur = con.execute(comando)
+            if cur.description:
+                resultados.append([
+                    {k: float(v) if v.__class__.__name__ == "Decimal" else v for k, v in r.items()}
+                    for r in cur.fetchall()
+                ])
+        con.rollback()
+    return resultados
+
+
+def milhar(v):
+    return f"{v:,.0f}".replace(",", ".")
+
+
+def dec(v, casas=1):
+    return f"{v:.{casas}f}".replace(".", ",")
+
+
+def so_regioes(linhas):
+    return [r for r in linhas if r["regiao"].startswith("Região")]
+
+
+# ------------------------------------------------------------------ desenho
+def titulo(fig, texto):
+    fig.suptitle(texto, x=0.02, ha="left")
+
+
+def salvar(fig, nome):
+    SAIDA.mkdir(parents=True, exist_ok=True)
+    fig.savefig(SAIDA / nome, dpi=DPI, bbox_inches="tight", pad_inches=0.25)
     plt.close(fig)
-    print("  ->", OUT / name)
+    print("  ->", nome)
 
 
-def hbar(ax, labels, values, color=SERIES[0], fmt="{:.0f}", xmax=None):
-    y = np.arange(len(labels))
-    ax.barh(y, values, height=0.6, color=color, edgecolor=SURF, linewidth=2)
-    ax.set_yticks(y, labels)
-    if not ax.yaxis_inverted():
-        ax.invert_yaxis()
-    ax.grid(axis="y", visible=False)
-    vmax = xmax or max(values) * 1.15
-    ax.set_xlim(0, vmax)
-    for yi, v in zip(y, values):
-        if pd.notna(v):
-            ax.text(v + vmax * 0.01, yi, fmt.format(v), va="center", fontsize=8.5, color=TEXT)
+def barra(ax, x0, y0, w, h, cor, horizontal=False, raio=6, **kw):
+    """Barra com a ponta arredondada (raio em pontos). Os limites do eixo já devem estar fixos."""
+    if w <= 0 or h <= 0:
+        return
+    caixa = ax.get_position()
+    larg, alt = ax.figure.get_size_inches() * 72
+    rx = raio * abs(np.ptp(ax.get_xlim())) / (caixa.width * larg)
+    ry = raio * abs(np.ptp(ax.get_ylim())) / (caixa.height * alt)
+    rx, ry = (min(rx, w), min(ry, h / 2)) if horizontal else (min(rx, w / 2), min(ry, h))
+    x1, y1 = x0 + w, y0 + h
+    if horizontal:
+        v = [(x0, y0), (x1 - rx, y0), (x1, y0), (x1, y0 + ry), (x1, y1 - ry), (x1, y1),
+             (x1 - rx, y1), (x0, y1), (x0, y0)]
+    else:
+        v = [(x1, y0), (x1, y1 - ry), (x1, y1), (x1 - rx, y1), (x0 + rx, y1), (x0, y1),
+             (x0, y1 - ry), (x0, y0), (x1, y0)]
+    C = Caminho
+    ax.add_patch(PathPatch(Caminho(v, [C.MOVETO, C.LINETO, C.CURVE3, C.CURVE3, C.LINETO,
+                                       C.CURVE3, C.CURVE3, C.LINETO, C.CLOSEPOLY]),
+                           facecolor=cor, linewidth=0, **kw))
 
 
-def heatmap(ax, mat: pd.DataFrame, fmt="{:.0f}", vmin=None, vmax=None, cbar_label=""):
-    data = mat.to_numpy(dtype=float)
-    im = ax.imshow(np.ma.masked_invalid(data), cmap=SEQ, aspect="auto", vmin=vmin, vmax=vmax)
-    ax.set_xticks(range(mat.shape[1]), mat.columns)
-    ax.set_yticks(range(mat.shape[0]), mat.index)
-    ax.grid(False)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    ax.set_xticks(np.arange(-.5, mat.shape[1]), minor=True)
-    ax.set_yticks(np.arange(-.5, mat.shape[0]), minor=True)
-    ax.grid(which="minor", color=SURF, linewidth=2)
-    ax.tick_params(which="minor", length=0)
-    ax.tick_params(length=0)
-    for i in range(data.shape[0]):
-        for j in range(data.shape[1]):
-            v = data[i, j]
-            txt = "—" if np.isnan(v) else fmt.format(v)
-            r, g, b_ = (np.array(im.to_rgba(v)[:3]) if not np.isnan(v) else np.ones(3))
-            dark = 0.2126 * r ** 2.2 + 0.7152 * g ** 2.2 + 0.0722 * b_ ** 2.2 < 0.18
-            ax.text(j, i, txt, ha="center", va="center", fontsize=8,
-                    color="#ffffff" if dark else TEXT)
-    cb = plt.colorbar(im, ax=ax, fraction=0.035, pad=0.02)
-    cb.outline.set_visible(False)
-    cb.ax.tick_params(labelsize=8, colors=TEXT2)
-    cb.set_label(cbar_label, color=TEXT2, fontsize=8)
-    return im
+def barras_h(ax, nomes, valores, cores, texto, maximo):
+    """Barras horizontais sobre um trilho claro, com o valor na ponta."""
+    ax.set_xlim(0, maximo * 1.2)
+    ax.set_ylim(len(nomes) - 0.45, -0.55)
+    for i, v in enumerate(valores):
+        barra(ax, 0, i - 0.3, maximo, 0.6, TRILHO, horizontal=True)
+        barra(ax, 0, i - 0.3, v, 0.6, cores[i], horizontal=True)
+        ax.text(maximo * 1.02, i, texto(v), va="center", fontweight="bold")
+    ax.set_yticks(range(len(nomes)), nomes)
+    ax.tick_params(axis="y", labelcolor=TINTA)
+    ax.set_xticks([])
 
 
-def ordem_regiao(s):
-    return sorted(s, key=lambda r: (not r.startswith("Região"), r))
+def barras_grupo(ax, categorias, series, texto, maximo):
+    """Barras verticais agrupadas. series = [(nome, cor, valores)]."""
+    n = len(series)
+    larg = 0.8 / n
+    ax.set_xlim(-0.55, len(categorias) - 0.45)
+    ax.set_ylim(0, maximo)
+    for j, (_, cor, valores) in enumerate(series):
+        for i, v in enumerate(valores):
+            if v is None:
+                continue
+            x = i - 0.4 + j * larg
+            barra(ax, x + 0.02, 0, larg - 0.04, v, cor)
+            ax.text(x + larg / 2, v + maximo * 0.012, texto(v), ha="center", va="bottom",
+                    fontsize=10.5, fontweight="bold")
+    ax.set_xticks(range(len(categorias)), categorias)
+    ax.tick_params(axis="x", labelcolor=TINTA, pad=8)
+    ax.set_yticks([])
 
 
-# ================================================================ Consulta 1
+def legenda(alvo, pares, **kw):
+    marcas = [plt.Line2D([], [], marker="o", linestyle="", markersize=11, color=c) for _, c in pares]
+    opcoes = dict(ncols=len(pares), handletextpad=0.2, columnspacing=1.6) | kw
+    alvo.legend(marcas, [n for n, _ in pares], **opcoes)
+
+
+def cor_texto(rgb):
+    r, g, b = (np.array(to_rgb(rgb[:3])) ** 2.2)
+    return "white" if 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.3 else TINTA
+
+
+def azulejos(ax, linhas, colunas, valores, cmap, vmin, vmax, texto):
+    """Mapa de calor com células arredondadas."""
+    ax.set_xlim(-0.5, len(colunas) - 0.5)
+    ax.set_ylim(len(linhas) - 0.5, -0.5)
+    caixa = ax.get_position()
+    larg, alt = ax.figure.get_size_inches()
+    razao = (caixa.height * alt / len(linhas)) / (caixa.width * larg / len(colunas))
+    for i, lin in enumerate(linhas):
+        for j, col in enumerate(colunas):
+            v = valores.get((lin, col))
+            cor = TRILHO if v is None else cmap((v - vmin) / (vmax - vmin))
+            ax.add_patch(FancyBboxPatch((j - 0.46, i - 0.43), 0.92, 0.86, linewidth=0,
+                                        boxstyle="round,pad=0,rounding_size=0.14",
+                                        mutation_aspect=1 / razao, facecolor=cor))
+            if v is not None:
+                ax.text(j, i, texto(v), ha="center", va="center", fontweight="bold",
+                        color=cor_texto(cor))
+    ax.set_xticks(range(len(colunas)), colunas)
+    ax.set_yticks(range(len(linhas)), linhas)
+    ax.xaxis.tick_top()
+    ax.tick_params(labelcolor=TINTA)
+
+
+def bolhas(ax, linhas, colunas, celulas, fonte=10):
+    """Matriz de bolhas: cor = % não planejada; tamanho = nº de gestações."""
+    ax.set_xlim(-0.5, len(colunas) - 0.5)
+    ax.set_ylim(len(linhas) - 0.5, -0.5)
+    for i in range(len(linhas)):
+        for j in range(len(colunas)):
+            c = celulas.get((linhas[i], colunas[j]))
+            if c is None:
+                ax.scatter(j, i, s=14, color="#DAD8EA", linewidth=0)
+                continue
+            p, n = c
+            cor = RAMPA_ROSA(p / 100)
+            if n < 10:  # grupo pequeno: cor lavada
+                cor = tuple(0.3 * c + 0.7 for c in cor[:3])
+            # área cresce com o nº de gestações até 150, com mínimo legível
+            ax.scatter(j, i, s=460 + 440 * min(n, 150) / 150, color=cor, linewidth=0)
+            ax.text(j, i, f"{p:.0f}", ha="center", va="center", fontsize=fonte,
+                    fontweight="bold", color=cor_texto(cor))
+    ax.set_xticks(range(len(colunas)), colunas)
+    ax.set_yticks(range(len(linhas)), linhas)
+    ax.xaxis.tick_top()
+    ax.tick_params(labelcolor=TINTA)
+
+
+def chave_bolhas(fig, y=0.03):
+    """Explica a matriz: tamanho = gestações; bolha clara = menos de 10."""
+    ax = fig.add_axes([0.1, y - 0.02, 0.8, 0.04])
+    ax.axis("off")
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 1)
+    for x, n, rotulo in ((1.2, 10, "10"), (2.6, 75, "75"), (4.2, 150, "150 ou mais gestações")):
+        ax.scatter(x, 0.5, s=460 + 440 * n / 150, color=NEUTRO, linewidth=0, clip_on=False)
+        ax.text(x + 0.45, 0.5, rotulo, va="center", fontsize=11)
+    ax.scatter(8.1, 0.5, s=460, color=ROSA, alpha=0.3, linewidth=0, clip_on=False)
+    ax.text(8.45, 0.5, "menos de 10", va="center", fontsize=11)
+
+
+def medidor(ax, valor, maximo, cor, rotulo):
+    """Meia rosca com o valor no centro."""
+    ax.set_xlim(-1.1, 1.1)
+    ax.set_ylim(-0.35, 1.1)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.add_patch(Wedge((0, 0), 1, 0, 180, width=0.28, color=TRILHO, linewidth=0))
+    ax.add_patch(Wedge((0, 0), 1, 180 * (1 - valor / maximo), 180, width=0.28, color=cor, linewidth=0))
+    ax.text(0, 0.05, dec(valor), ha="center", fontsize=24, fontweight="bold")
+    ax.text(0, -0.25, rotulo, ha="center", fontsize=12, color=TINTA2)
+
+
+def rotular(ax, pontos, textos, raios):
+    """Rótulos que se afastam das bolhas e uns dos outros, ligados por uma linha fina (em pontos)."""
+    escala = 72 / ax.figure.dpi
+    p = ax.transData.transform(pontos) * escala
+    r = np.array(raios)
+    ocupados = [(x, y, raio) for (x, y), raio in zip(p, r)]
+    angulos = np.radians([90, 45, 135, 0, 180, 270, 315, 225])
+    for i in np.lexsort((p[:, 0],)):
+        for dist in range(9, 80, 5):
+            opcoes = [p[i] + (r[i] + dist) * np.array([np.cos(a), np.sin(a)]) for a in angulos]
+            livres = [o for o in opcoes
+                      if all(np.hypot(o[0] - x, o[1] - y) > raio + 8 for x, y, raio in ocupados)]
+            if livres:
+                break
+        alvo = livres[0] if livres else opcoes[0]
+        ocupados.append((alvo[0], alvo[1], 9))
+        ax.annotate(textos[i], pontos[i], xytext=alvo - p[i], textcoords="offset points",
+                    ha="center", va="center", fontsize=11, fontweight="bold", zorder=5,
+                    arrowprops=dict(arrowstyle="-", color=TINTA2, linewidth=0.8) if dist > 9 else None)
+
+
+def nome_bairro(nome, maximo=27):
+    nome = nome.title()
+    for p in ("De", "Do", "Da", "Dos", "Das", "E"):
+        nome = nome.replace(f" {p} ", f" {p.lower()} ")
+    for longo, curto in (("Conjunto Habitacional", "Conj. Hab."), ("Loteamento", "Lot."),
+                         ("Residencial", "Res."), ("Distrito Industrial", "Dist. Ind."),
+                         ("Prolongamento", "Prol.")):
+        nome = nome.replace(longo, curto)
+    nome = re.sub(r"\b(Ii|Iii|Iv)\b", lambda m: m[0].upper(), nome)
+    return nome if len(nome) <= maximo else nome[: maximo - 1].rstrip() + "…"
+
+
+# ------------------------------------------------------------------ Consulta 1
 def consulta1():
-    print("Consulta 1 - drill-down região -> bairro")
-    sql_reg, sql_bairro = read_sql("consulta1_drill_down.sql")
-    df, b = q(sql_reg), q(sql_bairro)
-    df.to_csv(RES / "consulta1_regiao.csv", index=False)
-    b.to_csv(RES / "consulta1_bairro.csv", index=False)
-    ano_ini, ano_fim = 2022, 2025
+    regioes, bairros = consultar("consulta1_drill_down.sql")
+    total = [r for r in regioes if r["ano"] is None]
+    total.sort(key=lambda r: (not r["regiao"].startswith("Região"), r["regiao"]))
+    nomes = [r["regiao"] for r in total]
 
-    reg = df[df.ano.isna()].copy()
-    reg = reg.set_index("regiao").loc[ordem_regiao(reg.regiao)].reset_index()
+    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 6.4), sharey=True)
+    fig.subplots_adjust(top=0.82, wspace=0.08)
+    qtd = [r["qtd_acompanhamentos"] for r in total]
+    prop = [r["prop_alto_risco"] for r in total]
+    barras_h(a, nomes, qtd, [ROXO] * len(qtd), milhar, max(qtd))
+    barras_h(b, nomes, prop, [ROSA] * len(prop), lambda v: f"{dec(v)}%", 40)
+    a.set_title("Gestações acompanhadas", pad=12)
+    b.set_title("Alto risco", pad=12)
+    titulo(fig, "Onde estão as gestações · 2022 a 2025")
+    salvar(fig, "c1a_regioes.png")
 
-    # 1a - nível região: quantidade e proporção (dois painéis, mesmo eixo de categorias)
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.8), sharey=True)
-    hbar(a1, reg.regiao, reg.qtd_acompanhamentos)
-    a1.set_title("Acompanhamentos de pré-natal")
-    a1.set_xlabel("gestações")
-    hbar(a2, reg.regiao, reg.prop_alto_risco, color=SERIES[1], fmt="{:.1f}%", xmax=50)
-    a2.set_title("Proporção de alto risco")
-    a2.xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    fig.suptitle(f"Consulta 1 · Nível região ({ano_ini}–{ano_fim})", x=0.01, ha="left",
-                 fontsize=14, fontweight="bold")
-    fig.tight_layout()
-    save(fig, "c1a_regioes.png",
-         "Alto risco = gestações 'Alto risco' / gestações com risco informado. "
-         "'Não mapeado' = bairro sem correspondência no Relatório Anual.")
+    por_ano = [r for r in regioes if r["ano"] is not None]
+    anos = sorted({r["ano"] for r in por_ano})
+    fig, (a, b) = plt.subplots(1, 2, figsize=(13, 7))
+    fig.subplots_adjust(top=0.8, wspace=0.12)
+    q = {(r["regiao"], r["ano"]): r["qtd_acompanhamentos"] for r in por_ano}
+    p = {(r["regiao"], r["ano"]): r["prop_alto_risco"] for r in por_ano if r["prop_alto_risco"] is not None}
+    azulejos(a, nomes, anos, q, RAMPA_ROXA, 0, max(q.values()), milhar)
+    azulejos(b, nomes, anos, p, RAMPA_ROSA, 0, max(p.values()), lambda v: f"{v:.0f}%")
+    b.set_yticks([])
+    a.set_title("Gestações acompanhadas", pad=32)
+    b.set_title("Alto risco", pad=32)
+    titulo(fig, "Evolução por região")
+    salvar(fig, "c1b_regioes_por_ano.png")
 
-    # 1b - evolução anual por região (heatmaps lado a lado)
-    ra = df[df.ano.notna()].astype({"ano": int})
-    ordem = ordem_regiao(ra.regiao.unique())
-    qtd = ra.pivot(index="regiao", columns="ano", values="qtd_acompanhamentos").loc[ordem]
-    prop = ra.pivot(index="regiao", columns="ano", values="prop_alto_risco").loc[ordem]
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 5))
-    heatmap(a1, qtd, cbar_label="gestações")
-    a1.set_title("Acompanhamentos por ano")
-    heatmap(a2, prop, fmt="{:.1f}", cbar_label="% alto risco")
-    a2.set_title("% de alto risco por ano")
-    fig.suptitle("Consulta 1 · Evolução anual por região", x=0.01, ha="left",
-                 fontsize=14, fontweight="bold")
-    fig.tight_layout()
-    save(fig, "c1b_regioes_por_ano.png")
-
-    # 1c - drill-down: bairros de cada região (small multiples)
-    b = b[b.regiao.str.startswith("Região")]
-    regs = ordem_regiao(b.regiao.unique())
-    ncol = 3
-    nrow = int(np.ceil(len(regs) / ncol))
-    fig, axes = plt.subplots(nrow, ncol, figsize=(16, 4.3 * nrow))
-    for ax, r in zip(axes.flat, regs):
-        sub = b[b.regiao == r].nlargest(8, "qtd_acompanhamentos")
-        sub = sub.sort_values("prop_alto_risco", ascending=False)
-        rp = reg.set_index("regiao").loc[r, "prop_alto_risco"]
-        labels = [(n if len(n) <= 30 else n[:29] + "…") + f"  (n={int(k)})"
-                  for n, k in zip(sub.bairro, sub.qtd_acompanhamentos)]
-        hbar(ax, labels, sub.prop_alto_risco.fillna(0), color=SERIES[1], fmt="{:.0f}%", xmax=75)
-        ax.set_ylim(7.6, -0.6)  # mesma altura de barra em todos os painéis
-        ax.axvline(rp, color=TEXT, linewidth=1, linestyle=(0, (3, 3)))
-        ax.text(rp + 1, 7.3, f"região {rp:.0f}%", fontsize=8, color=TEXT2, ha="left")
-        ax.set_title(r, fontsize=11)
-        ax.xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-        ax.tick_params(axis="y", labelsize=8)
-    for ax in list(axes.flat)[len(regs):]:
-        ax.set_visible(False)
-    fig.suptitle(f"Consulta 1 · Drill-down: % de alto risco nos bairros ({ano_ini}–{ano_fim})",
-                 x=0.01, ha="left", fontsize=14, fontweight="bold")
-    fig.tight_layout()
-    save(fig, "c1c_bairros.png",
-         "Até 8 bairros com mais acompanhamentos por região. Linha tracejada = proporção da região.")
+    media = {r["regiao"]: r["prop_alto_risco"] for r in total}
+    grupos = {}
+    for r in so_regioes(bairros):
+        if r["qtd_acompanhamentos"] >= 15 and r["prop_alto_risco"] is not None:
+            grupos.setdefault(r["regiao"], []).append(r)
+    # os distritos (Regiões 8 e 9) têm um bairro só, não há o que detalhar
+    grupos = {k: v for k, v in grupos.items() if len(v) > 1}
+    fig, eixos = plt.subplots(4, 2, figsize=(15, 18))
+    fig.subplots_adjust(top=0.91, hspace=0.3, wspace=0.6)
+    for ax, (reg, itens) in zip(eixos.flat, sorted(grupos.items())):
+        itens = sorted(itens, key=lambda r: -r["qtd_acompanhamentos"])[:6]
+        itens.sort(key=lambda r: -r["prop_alto_risco"])
+        cores = [ROSA if r["prop_alto_risco"] > media[reg] else VERDE for r in itens]
+        barras_h(ax, [f"{nome_bairro(r['bairro'])} ({milhar(r['qtd_acompanhamentos'])})" for r in itens],
+                 [r["prop_alto_risco"] for r in itens], cores, lambda v: f"{v:.0f}%", 70)
+        ax.plot([media[reg]] * 2, [-0.5, len(itens) - 0.5], color=TINTA, linewidth=1.5, linestyle=(0, (2, 2)))
+        ax.set_title(f"{reg} · média {media[reg]:.0f}%", pad=8)
+    for ax in eixos.flat[len(grupos):]:
+        ax.axis("off")
+        legenda(ax, [("Acima da média da região", ROSA), ("Até a média da região", VERDE)],
+                loc="center", ncols=1, fontsize=15)
+        ax.text(0.5, 0.25, "(nº de gestações)", transform=ax.transAxes, ha="center", color=TINTA2, fontsize=13)
+    fig.suptitle("Alto risco nos maiores bairros · 2022 a 2025", x=0.02, y=0.955, ha="left")
+    salvar(fig, "c1c_bairros.png")
 
 
-# ================================================================ Consulta 2
+# ------------------------------------------------------------------ Consulta 2
+CATEGORIAS = [("consultas", "Consultas", ROXO), ("testes_rapidos", "Testes rápidos", ROSA),
+              ("exames_laboratoriais", "Exames de laboratório", AMARELO), ("saude_bucal", "Saúde bucal", VERDE)]
+
+
+def area(ax, x, y, cor):
+    ax.plot(x, y, color=cor, linewidth=3, solid_capstyle="round", zorder=3)
+    grad = np.linspace(0, 0.3, 128).reshape(-1, 1)
+    rgba = np.ones((128, 1, 4)) * np.array([*to_rgb(cor), 1])
+    rgba[..., 3] = grad
+    im = ax.imshow(rgba, extent=[x[0], x[-1], 0, max(y)], origin="lower", aspect="auto", zorder=1)
+    pol = ax.fill_between(x, y, alpha=0)
+    im.set_clip_path(pol.get_paths()[0], ax.transData)
+
+
 def consulta2():
-    print("Consulta 2 - roll-up mês -> bimestre -> quadrimestre -> ano")
-    df = q(read_sql("consulta2_roll_up.sql")[0])
-    df.to_csv(RES / "consulta2.csv", index=False)
-    cats = [("consultas_prenatal", "Consulta de pré-natal"), ("exames", "Exame"),
-            ("saude_bucal", "Saúde bucal")]
-    note = (f"Dados até {DATA_CORTE} (último mês e período de 2026 incompletos). "
-            "Em 2021 as 'primeiras consultas' incluem gestações iniciadas em 2020, "
-            "pois o E-SUS começa em jan/2021.")
+    (dados,) = consultar("consulta2_roll_up.sql")
+    # maio de 2026 só vai até o dia 12 (data de corte): o mensal para em abril
+    mes = [r for r in dados if r["nivel"] == "mes" and (r["ano"], r["mes"]) < (2026, 5)]
+    x = [r["ano"] + (r["mes"] - 1) / 12 for r in mes]
+    paineis = CATEGORIAS + [("primeiras_consultas", "Primeiras consultas (novas gestações)", "#2A2394")]
+    fig, eixos = plt.subplots(5, 1, figsize=(13, 13), sharex=True)
+    fig.subplots_adjust(top=0.91, hspace=0.4)
+    for ax, (campo, nome, cor) in zip(eixos, paineis):
+        y = [r[campo] for r in mes]
+        area(ax, x, y, cor)
+        ax.scatter(x[-1], y[-1], s=80, color=cor, edgecolor=FUNDO, linewidth=2, zorder=4)
+        ax.text(x[-1] + 0.05, y[-1], milhar(y[-1]), va="center", fontweight="bold")
+        ax.set_xlim(2021.95, x[-1] + 0.25)
+        topo = 1500 if campo in ("consultas", "testes_rapidos", "exames_laboratoriais") else \
+            500 if campo == "saude_bucal" else 250
+        assert max(y) <= topo, f"{campo} passa do eixo"
+        ax.set_ylim(0, topo * 1.05)
+        ax.set_yticks([0, topo // 2, topo], [milhar(v) for v in (0, topo // 2, topo)])
+        ax.grid(axis="y", color=TRILHO, linewidth=1.2)
+        ax.set_axisbelow(True)
+        ax.set_title(nome, pad=6)
+    eixos[-1].set_xticks(range(2022, 2027), range(2022, 2027))
+    fig.suptitle("Mês a mês", x=0.06, y=0.965, ha="left")
+    salvar(fig, "c2a_mensal.png")
 
-    m = df[df.nivel == "mes"].copy()
-    m["data"] = pd.to_datetime(dict(year=m.ano, month=m.mes, day=1))
-    m = m[m.data < "2026-05-01"]  # maio/2026 só tem 12 dias
+    fig, eixos = plt.subplots(3, 1, figsize=(14, 14))
+    fig.subplots_adjust(top=0.9, hspace=0.35)
+    for ax, nivel, letra in zip(eixos, ("bimestre", "quadrimestre", "ano"), ("B", "Q", "")):
+        linhas = [r for r in dados if r["nivel"] == nivel]
+        ax.set_xlim(-0.6, len(linhas) - 0.4)
+        topo = max(r["total_procedimentos"] for r in linhas) * 1.12
+        ax.set_ylim(0, topo)
+        folga = topo * 0.006
+        for i, r in enumerate(linhas):
+            incompleto = (r["ano"] == 2026 and (nivel == "ano" or r[nivel] == {"bimestre": 3, "quadrimestre": 2}[nivel]))
+            base = 0
+            for k, (campo, _, cor) in enumerate(CATEGORIAS):
+                v = r[campo]
+                barra(ax, i - 0.36, base, 0.72, max(v - folga, 0), cor,
+                      raio=6 if k == 3 else 0.01, alpha=0.4 if incompleto else 1)
+                base += v
+            if nivel != "bimestre":
+                ax.text(i, base + topo * 0.015, milhar(base), ha="center", fontweight="bold", fontsize=11)
+        rot = [f"{letra}{r[nivel]}" if nivel != "ano" else str(r["ano"]) for r in linhas]
+        ax.set_xticks(range(len(linhas)), rot)
+        ax.tick_params(axis="x", labelcolor=TINTA)
+        if nivel != "ano":
+            for ano in range(2022, 2027):
+                pos = [i for i, r in enumerate(linhas) if r["ano"] == ano]
+                ax.text(np.mean(pos), -topo * 0.15, ano, ha="center", fontweight="bold", color=TINTA2)
+        ax.set_yticks([])
+        ax.set_title(f"Por {nivel}", pad=6)
+    fig.suptitle("Procedimentos: do bimestre ao ano", x=0.06, y=0.97, ha="left")
+    legenda(fig, [(n, c) for _, n, c in CATEGORIAS] + [("Período incompleto", NEUTRO)],
+            loc="upper left", bbox_to_anchor=(0.05, 0.95))
+    salvar(fig, "c2b_rollup.png")
 
-    # 2a - mês: categorias + primeiras consultas (painéis empilhados, eixos próprios)
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(12, 7.5), sharex=True,
-                                 gridspec_kw=dict(height_ratios=[2, 1]))
-    for i, (c, lab) in enumerate(cats):
-        a1.plot(m.data, m[c], color=SERIES[i], label=lab)
-        a1.text(m.data.iloc[-1] + pd.Timedelta(days=12), m[c].iloc[-1], lab,
-                color=TEXT, fontsize=9, va="center")
-    a1.set_title("Procedimentos realizados por categoria (mês)")
-    a1.set_ylabel("procedimentos")
-    a1.legend(loc="upper left", ncols=3)
-    a1.set_ylim(bottom=0)
-    a2.plot(m.data, m.primeiras_consultas, color=SERIES[3])
-    a2.set_title("Primeiras consultas de pré-natal (novas gestantes no mês)")
-    a2.set_ylabel("gestações")
-    a2.set_ylim(bottom=0)
-    a1.set_xlim(m.data.min(), m.data.max() + pd.Timedelta(days=150))
-    fig.suptitle("Consulta 2 · Granularidade mensal", x=0.01, ha="left",
-                 fontsize=14, fontweight="bold")
-    fig.tight_layout()
-    save(fig, "c2a_mensal.png", note)
-
-    # 2b - roll-up: bimestre, quadrimestre e ano (barras empilhadas por categoria)
-    niveis = [("bimestre", lambda r: f"{r.ano}\nB{int(r.bimestre)}"),
-              ("quadrimestre", lambda r: f"{r.ano}\nQ{int(r.quadrimestre)}"),
-              ("ano", lambda r: f"{r.ano}")]
-    fig, axes = plt.subplots(3, 1, figsize=(13, 12))
-    for ax, (nv, lab) in zip(axes, niveis):
-        d = df[df.nivel == nv].sort_values(["ano", "quadrimestre", "bimestre"]).reset_index(drop=True)
-        x = np.arange(len(d))
-        base = np.zeros(len(d))
-        for i, (c, nome) in enumerate(cats):
-            ax.bar(x, d[c], bottom=base, width=0.7, color=SERIES[i], label=nome,
-                   edgecolor=SURF, linewidth=1.5)
-            base += d[c].to_numpy()
-        ax.set_xticks(x, [lab(r) for r in d.itertuples()], fontsize=8 if nv == "bimestre" else 9)
-        ax.grid(axis="x", visible=False)
-        ax.set_title(f"Por {nv}")
-        ax.set_ylabel("procedimentos")
-        for xi, tot, pc in zip(x, base, d.primeiras_consultas):
-            if nv != "bimestre":
-                ax.text(xi, tot * 1.01, f"{int(tot):,}".replace(",", "."), ha="center",
-                        va="bottom", fontsize=8)
-        ax.set_ylim(0, base.max() * 1.12)
-    axes[0].legend(loc="upper left", ncols=3)
-    fig.suptitle("Consulta 2 · Roll-up da dimensão Data (bimestre → quadrimestre → ano)",
-                 x=0.01, ha="left", fontsize=14, fontweight="bold")
-    fig.tight_layout()
-    save(fig, "c2b_rollup.png", note)
-
-    # 2c - primeiras consultas por quadrimestre (período oficial de avaliação)
-    d = df[df.nivel == "quadrimestre"].sort_values(["ano", "quadrimestre"])
-    fig, ax = plt.subplots(figsize=(12, 4))
-    x = np.arange(len(d))
-    cores = [SERIES[3] if not (a == 2026 and qd == 2) else MUTED
-             for a, qd in zip(d.ano, d.quadrimestre)]
-    ax.bar(x, d.primeiras_consultas, width=0.6, color=cores)
-    for xi, v in zip(x, d.primeiras_consultas):
-        ax.text(xi, v + 8, str(int(v)), ha="center", fontsize=8.5)
-    ax.set_xticks(x, [f"{a}\nQ{int(qd)}" for a, qd in zip(d.ano, d.quadrimestre)])
-    ax.grid(axis="x", visible=False)
-    ax.set_title("Consulta 2 · Novas gestantes (primeira consulta) por quadrimestre")
-    ax.set_ylabel("gestações")
-    save(fig, "c2c_primeiras_quadrimestre.png",
-         f"2026 Q2 (cinza) contém dados só até {DATA_CORTE}.")
+    quad = [r for r in dados if r["nivel"] == "quadrimestre" and (r["ano"], r["quadrimestre"]) < (2026, 2)]
+    fig, ax = plt.subplots(figsize=(13, 4.6))
+    fig.subplots_adjust(top=0.82)
+    ax.set_xlim(-0.6, len(quad) - 0.4)
+    ax.set_ylim(0, 680)
+    for i, r in enumerate(quad):
+        v = r["primeiras_consultas"]
+        barra(ax, i - 0.34, 0, 0.68, v, ROXO if r["ano"] % 2 == 0 else VERDE, raio=8)
+        ax.text(i, v + 10, milhar(v), ha="center", fontweight="bold")
+    ax.set_xticks(range(len(quad)), [f"Q{r['quadrimestre']}\n{r['ano'] if r['quadrimestre'] == 2 or r['ano'] == 2026 else ''}" for r in quad])
+    ax.tick_params(axis="x", labelcolor=TINTA)
+    ax.set_yticks([])
+    titulo(fig, "Novas gestações por quadrimestre")
+    salvar(fig, "c2c_primeiras_quadrimestre.png")
 
 
-# ================================================================ Consulta 3
+# ------------------------------------------------------------------ Consulta 3
 def consulta3():
-    print("Consulta 3 - slice (ano) and dice (regiões de menor C3)")
-    df = q(read_sql("consulta3_slice_dice.sql")[0])
-    df.to_csv(RES / "consulta3.csv", index=False)
-    regioes = df.regioes.iloc[0]
-    faixas = df.faixaetaria.tolist()
-    metricas = [("prop_alto_risco", "Alto risco"), ("prop_g", "BP G · testes 1º tri"),
-                ("prop_h", "BP H · testes 3º tri"), ("prop_k", "BP K · saúde bucal")]
-
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 5), gridspec_kw=dict(width_ratios=[3, 1.1]))
-    x = np.arange(len(metricas))
-    w = 0.26
-    for i, f in enumerate(faixas):
-        vals = [df.loc[df.faixaetaria == f, c].iloc[0] for c, _ in metricas]
-        n = int(df.loc[df.faixaetaria == f, "qtd_acompanhamentos"].iloc[0])
-        bars = a1.bar(x + (i - 1) * w, vals, width=w - 0.03, color=SERIES[i], label=f"{f} (n={n})")
-        for b, v in zip(bars, vals):
-            a1.text(b.get_x() + b.get_width() / 2, v + 1, f"{v:.0f}", ha="center", fontsize=8)
-    a1.set_xticks(x, [m for _, m in metricas])
-    a1.yaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    a1.set_ylim(0, 80)
-    a1.grid(axis="x", visible=False)
-    a1.legend(loc="upper left", ncols=3)
-    a1.set_title("Percentual de gestações")
-
-    a2.bar(range(len(faixas)), df.media_c3, color=SERIES[:len(faixas)], width=0.6)
-    for i, v in enumerate(df.media_c3):
-        a2.text(i, v + 0.5, f"{v:.1f}", ha="center", fontsize=9)
-    a2.set_xticks(range(len(faixas)), [f.replace(" anos", "\nanos") for f in faixas])
-    a2.set_ylim(0, 46)
-    a2.set_ylabel("pontos (máx. 46)")
-    a2.grid(axis="x", visible=False)
-    a2.set_title("Pontuação C3 parcial média")
-    fig.suptitle(f"Consulta 3 · Slice 2025 × dice {regioes} (menores C3 médios)",
-                 x=0.01, ha="left", fontsize=14, fontweight="bold")
-    fig.tight_layout()
-    save(fig, "c3_faixa_etaria.png",
-         "Regiões escolhidas pela própria consulta: as 3 de menor pontuação C3 parcial média em 2025.")
+    (dados,) = consultar("consulta3_slice_dice.sql")
+    metricas = [("prop_alto_risco", "Alto\nrisco"), ("prop_a", "Início até\n12 semanas"), ("prop_b", "7 consultas\nou mais"),
+                ("prop_g", "Testes no\n1º trimestre"), ("prop_h", "Testes no\n3º trimestre"), ("prop_k", "Saúde\nbucal")]
+    fig = plt.figure(figsize=(14, 9))
+    ax = fig.add_axes([0.04, 0.46, 0.92, 0.38])
+    barras_grupo(ax, [n for _, n in metricas],
+                 [(r["faixaetaria"], COR_FAIXA[r["faixaetaria"]], [r[c] for c, _ in metricas]) for r in dados],
+                 lambda v: f"{v:.0f}%", 95)
+    for i, r in enumerate(dados):
+        m = fig.add_axes([0.06 + i * 0.31, 0.02, 0.26, 0.25])
+        medidor(m, r["media_c3"], 46, COR_FAIXA[r["faixaetaria"]], r["faixaetaria"])
+    fig.text(0.05, 0.31, "Pontuação média (de 0 a 46)", fontsize=14, fontweight="bold")
+    regs = dados[0]["regioes"].replace("Região ", "").split(", ")
+    titulo(fig, f"Cuidado por idade · Regiões {', '.join(regs[:-1])} e {regs[-1]} · 2022 a 2025")
+    legenda(fig, [(f"{r['faixaetaria']} ({milhar(r['qtd_acompanhamentos'])})", COR_FAIXA[r["faixaetaria"]]) for r in dados],
+            loc="upper left", bbox_to_anchor=(0.03, 0.93))
+    salvar(fig, "c3_faixa_etaria.png")
 
 
-# ================================================================ Consulta 4
+# ------------------------------------------------------------------ Consulta 4
 def consulta4():
-    print("Consulta 4 - pivot")
-    cubo = q(read_sql("consulta4_pivot.sql")[0])
-    faixas = ["Até 19 anos", "20 a 34 anos", "35 anos ou mais"]
-    # pivô: mesmas células, eixos trocados (equivalente aos \crosstabview do SQL)
-    ma = cubo.pivot(index="linha_a", columns="faixaetaria", values="prop_nao_planejada")[faixas]
-    mb = cubo.pivot(index="linha_b", columns="regiao", values="prop_nao_planejada")
-    mb = mb.loc[sorted(mb.index, key=lambda s: (s.split(" · ")[0], faixas.index(s.split(" · ")[1])))]
-    ma.to_csv(RES / "consulta4_visaoA.csv")
-    mb.to_csv(RES / "consulta4_visaoB.csv")
+    (cubo,) = consultar("consulta4_pivot.sql")
+    # "Nenhum" tem poucas gestações e fica só no SQL
+    cubo = [r for r in cubo if r["nivelensino"] != "Nenhum"]
+    niveis = ["Fundamental", "Médio", "Superior", "Não informado"]
+    regioes = sorted({r["regiao"] for r in cubo})
 
-    # Visão A: (região, escolaridade) x faixa etária
-    fig, ax = plt.subplots(figsize=(8, 11.5))
-    heatmap(ax, ma, vmin=0, vmax=100, cbar_label="% não planejadas")
-    ax.xaxis.tick_top()
-    for i in range(4, len(ma), 4):
-        ax.axhline(i - 0.5, color=TEXT, linewidth=1)
-    ax.set_title("Consulta 4 · Visão A: região × escolaridade (linhas) por faixa etária",
-                 pad=28)
-    save(fig, "c4a_pivot_regiao_escolaridade.png",
-         "% de gravidezes não planejadas entre as com planejamento informado, 2022–2025. "
-         "'—' = sem gestações na célula.")
+    def celulas(linha, coluna):
+        return {(linha(r), coluna(r)): (r["prop_nao_planejada"], r["informadas"]) for r in cubo}
 
-    # Visão B (pivoteada): (escolaridade, faixa etária) x região
-    fig, ax = plt.subplots(figsize=(12, 6))
-    heatmap(ax, mb, vmin=0, vmax=100, cbar_label="% não planejadas")
-    ax.xaxis.tick_top()
-    for i in range(3, len(mb), 3):
-        ax.axhline(i - 0.5, color=TEXT, linewidth=1)
-    ax.set_title("Consulta 4 · Visão B (pivô): escolaridade × faixa etária (linhas) por região",
-                 pad=28)
-    save(fig, "c4b_pivot_escolaridade_faixa.png",
-         "Mesmo cubo, filtros e medida da Visão A; só a orientação muda. "
-         "Células com poucas gestações (ex.: Superior, Até 19 anos) são instáveis.")
+    def matriz(nome, tit, linhas, colunas, linha, coluna, tamanho, bloco, topo, base=0.07, chave=0.03):
+        fig, ax = plt.subplots(figsize=tamanho)
+        fig.subplots_adjust(left=0.27, right=0.97, top=topo, bottom=base)
+        bolhas(ax, linhas, colunas, celulas(linha, coluna))
+        for i in range(bloco, len(linhas), bloco):
+            ax.axhline(i - 0.5, color="#D5D3E6", linewidth=1.5)
+        titulo(fig, tit)
+        chave_bolhas(fig, chave)
+        salvar(fig, nome)
 
-    # Resumo marginal: proporção por faixa etária e por escolaridade (cubo agregado)
-    piv = cubo.pivot_table(index="nivelensino", columns="faixaetaria",
-                           values=["nao_planejadas", "informadas"], aggfunc="sum")
-    prop = (100 * piv["nao_planejadas"] / piv["informadas"])[faixas].loc[["Fundamental", "Médio", "Superior", "Não informado"]]
-    fig, ax = plt.subplots(figsize=(10, 4.5))
-    x = np.arange(len(prop))
-    w = 0.26
-    for i, f in enumerate(faixas):
-        bars = ax.bar(x + (i - 1) * w, prop[f], width=w - 0.03, color=SERIES[i], label=f)
-        for bb, v in zip(bars, prop[f]):
-            if pd.notna(v):
-                ax.text(bb.get_x() + bb.get_width() / 2, v + 1, f"{v:.0f}", ha="center", fontsize=8)
-    ax.set_xticks(x, prop.index)
-    ax.yaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    ax.set_ylim(0, 100)
-    ax.grid(axis="x", visible=False)
-    ax.legend(loc="upper right", ncols=3)
-    ax.set_title("Consulta 4 · % de não planejadas por escolaridade e faixa etária (todas as regiões)")
-    save(fig, "c4c_escolaridade_faixa.png")
+    curto = {r: r.replace("Região ", "R") for r in regioes}
+    def partes(nome, tit, grupos, itens, rotulo, colunas, linha, coluna, largura, passo):
+        """Uma imagem por conjunto de grupos, com margens fixas em polegadas."""
+        for k, (sufixo, grupo) in enumerate(grupos, 1):
+            linhas = [rotulo(g, i) for g in grupo for i in itens]
+            alt = passo * len(linhas) + 2.2
+            matriz(f"{nome}_{k}.png", f"{tit} · {sufixo}", linhas, colunas, linha, coluna,
+                   (largura, alt), len(itens), 1 - 1.2 / alt, 1.0 / alt, 0.4 / alt)
+
+    trios = [regioes[i:i + 3] for i in range(0, len(regioes), 3)]
+    partes("c4a_pivot_regiao_escolaridade", "Gravidez não planejada (%) · por idade",
+           [(f"{curto[t[0]]} a {curto[t[-1]]}", t) for t in trios], niveis,
+           lambda r, n: f"{curto[r]} · {n}", FAIXAS,
+           lambda r: f"{curto[r['regiao']]} · {r['nivelensino']}", lambda r: r["faixaetaria"], 9, 0.46)
+    matriz("c4b_pivot_escolaridade_faixa.png", "Gravidez não planejada (%) · por região",
+           [f"{n} · {f}" for n in niveis for f in FAIXAS], regioes,
+           lambda r: f"{r['nivelensino']} · {r['faixaetaria']}", lambda r: r["regiao"], (14, 9), 3, 0.87)
+    partes("c4d_pivot_regiao_faixa", "Gravidez não planejada (%) · por escolaridade",
+           [(f"{curto[t[0]]} a {curto[t[-1]]}", t) for t in trios], FAIXAS,
+           lambda r, f: f"{curto[r]} · {f}", niveis,
+           lambda r: f"{curto[r['regiao']]} · {r['faixaetaria']}", lambda r: r["nivelensino"], 10, 0.46)
+
+    def prop(n, f):
+        sel = [r for r in cubo if r["nivelensino"] == n and r["faixaetaria"] == f]
+        tot = sum(r["informadas"] for r in sel)
+        # grupos com menos de 10 gestações não são desenhados
+        return 100 * sum(r["nao_planejadas"] for r in sel) / tot if tot >= 10 else None
+
+    fig, ax = plt.subplots(figsize=(13, 6))
+    fig.subplots_adjust(top=0.8)
+    barras_grupo(ax, niveis, [(f, COR_FAIXA[f], [prop(n, f) for n in niveis]) for f in FAIXAS],
+                 lambda v: f"{v:.0f}%", 100)
+    titulo(fig, "Gravidez não planejada · escolaridade e idade")
+    legenda(fig, list(COR_FAIXA.items()), loc="upper left", bbox_to_anchor=(0.1, 0.92))
+    salvar(fig, "c4c_escolaridade_faixa.png")
 
 
-# ================================================================ Consulta 5
+# ------------------------------------------------------------------ Consulta 5
 def consulta5():
-    print("Consulta 5 - drill-across")
-    df = q(read_sql("consulta5_drill_across.sql")[0])
-    df.to_csv(RES / "consulta5.csv", index=False)
-    d = df[df.regiao.str.startswith("Região")].reset_index(drop=True)
+    (dados,) = consultar("consulta5_drill_across.sql")
+    d = so_regioes(dados)
+    nomes = [r["regiao"] for r in d]
+    praticas = {"prop_a": "Início até\n12 semanas", "prop_b": "7 consultas\nou mais", "prop_g": "Testes no\n1º trimestre",
+                "prop_h": "Testes no\n3º trimestre", "prop_k": "Saúde\nbucal"}
 
-    # 5a - cumprimento das BPs por região (heatmap)
-    bps = {"prop_a": "A\n1ª consulta ≤12 sem", "prop_b": "B\n≥7 consultas",
-           "prop_g": "G\ntestes 1º tri", "prop_h": "H\ntestes 3º tri", "prop_k": "K\nsaúde bucal"}
-    mat = d.set_index("regiao")[list(bps)].rename(columns=bps)
-    mat["C3 médio (0–46)"] = d.set_index("regiao").media_c3
-    fig, ax = plt.subplots(figsize=(11, 5.5))
-    heatmap(ax, mat.iloc[:, :5], vmin=0, vmax=100, cbar_label="% de gestações")
-    ax.xaxis.tick_top()
-    for i, v in enumerate(mat["C3 médio (0–46)"]):
-        ax.text(5.0, i, f"C3 {v:.1f}", va="center", ha="left", fontsize=9, color=TEXT)
-    ax.set_xlim(-0.5, 5.9)
-    ax.set_title("Consulta 5 · Cumprimento das boas práticas por região (FatoAcompanhamento)", pad=40)
-    save(fig, "c5a_boas_praticas_regiao.png")
+    fig, (a, b) = plt.subplots(1, 2, figsize=(15, 8), gridspec_kw=dict(width_ratios=[3, 1.3]))
+    fig.subplots_adjust(top=0.79, wspace=0.05)
+    val = {(r["regiao"], rot): r[c] for r in d for c, rot in praticas.items()}
+    azulejos(a, nomes, list(praticas.values()), val, RAMPA_ROXA, 0, 100, lambda v: f"{v:.0f}%")
+    barras_h(b, nomes, [r["media_c3"] for r in d], [VERDE] * len(d), dec, 46)
+    b.set_ylim(len(d) - 0.5, -0.5)
+    b.set_yticks([])
+    b.set_title("Pontuação (0 a 46)", pad=14)
+    titulo(fig, "Boas práticas por região")
+    salvar(fig, "c5a_boas_praticas_regiao.png")
 
-    # 5b - drill-across: procedimentos/gestação × cumprimento (3 dispersões)
-    pares = [("consultas_por_gestacao", "prop_b", "Consultas por gestação", "% cumpre B (≥7 consultas)"),
-             ("exames_por_gestacao", "prop_g", "Exames por gestação", "% cumpre G (testes 1º tri)"),
-             ("saude_bucal_por_gestacao", "prop_k", "Atend. saúde bucal por gestação", "% cumpre K")]
-    fig, axes = plt.subplots(1, 3, figsize=(16, 5.2))
-    for ax, (xc, yc, xl, yl) in zip(axes, pares):
-        ax.scatter(d[xc], d[yc], s=np.sqrt(d.gestacoes) * 6, color=SERIES[0], alpha=0.85,
-                   edgecolor=SURF, linewidth=2, zorder=3)
-        for r in d.itertuples():
-            ax.annotate(r.regiao.replace("Região ", "R"), (getattr(r, xc), getattr(r, yc)),
-                        xytext=(7, 4), textcoords="offset points", fontsize=8.5, color=TEXT)
-        k, c0 = np.polyfit(d[xc], d[yc], 1, w=np.sqrt(d.gestacoes))
-        xs = np.linspace(d[xc].min(), d[xc].max(), 10)
-        ax.plot(xs, k * xs + c0, color=TEXT2, linewidth=1, linestyle=(0, (3, 3)), zorder=2)
-        corr = np.corrcoef(d[xc], d[yc])[0, 1]
-        ax.set_title(f"correlação r = {corr:.2f}", fontsize=10, fontweight="normal", color=TEXT2)
-        ax.set_xlabel(xl)
-        ax.set_ylabel(yl)
-        ax.yaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
-    fig.suptitle("Consulta 5 · Drill-across: volume de procedimentos (FatoProcedimento) × cumprimento "
-                 "(FatoAcompanhamento)", x=0.01, ha="left", fontsize=14, fontweight="bold")
-    fig.tight_layout()
-    save(fig, "c5b_drill_across_dispersao.png",
-         "Um ponto por região; área proporcional ao nº de gestações; reta = ajuste ponderado.")
+    pares = [("consultas_por_gestacao", "prop_b", "Consultas por gestação", "7 consultas ou mais", ROXO),
+             ("exames_por_gestacao", "prop_g", "Exames e testes por gestação", "Testes no 1º trimestre", ROSA),
+             ("saude_bucal_por_gestacao", "prop_k", "Saúde bucal por gestação", "Saúde bucal", VERDE)]
+    fig, eixos = plt.subplots(1, 3, figsize=(17, 7))
+    fig.subplots_adjust(top=0.76, wspace=0.28)
+    for ax, (cx, cy, rx, ry, cor) in zip(eixos, pares):
+        x, y = (np.array([r[c] for r in d]) for c in (cx, cy))
+        n = np.array([r["gestacoes"] for r in d], dtype=float)
+        # polyfit minimiza (w·resíduo)²: raiz de n pondera cada região pelo nº de gestações
+        k, c0 = np.polyfit(x, y, 1, w=np.sqrt(n))
+        xs = np.array([x.min(), x.max()])
+        ax.plot(xs, k * xs + c0, color=NEUTRO, linewidth=2.5, linestyle=(0, (2, 2)), zorder=1)
+        ax.scatter(x, y, s=1100 * n / n.max(), color=cor, alpha=0.8, edgecolor=FUNDO, linewidth=2, zorder=2)
+        ax.margins(0.17, 0.2)
+        rotular(ax, np.column_stack([x, y]), [r.replace("Região ", "R") for r in nomes],
+                np.sqrt(1100 * n / n.max()) / 2)
+        ax.grid(color=TRILHO, linewidth=1.2)
+        ax.set_axisbelow(True)
+        ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+        ax.xaxis.set_major_formatter(lambda v, _: dec(v))
+        ax.set_xlabel(rx, labelpad=8)
+        ax.set_title(f"{ry}\nr = {dec(np.corrcoef(x, y)[0, 1], 2)}", pad=10)
+    titulo(fig, "Mais procedimentos, mais boas práticas?")
+    salvar(fig, "c5b_drill_across_dispersao.png")
 
-    # 5c - procPorGestacao por categoria e região
-    cats = [("consultas_por_gestacao", "Consulta de pré-natal"), ("exames_por_gestacao", "Exame"),
-            ("saude_bucal_por_gestacao", "Saúde bucal")]
-    fig, ax = plt.subplots(figsize=(13, 4.8))
-    x = np.arange(len(d))
-    w = 0.27
-    for i, (c, lab) in enumerate(cats):
-        bars = ax.bar(x + (i - 1) * w, d[c], width=w - 0.03, color=SERIES[i], label=lab)
-        for bb, v in zip(bars, d[c]):
-            ax.text(bb.get_x() + bb.get_width() / 2, v + 0.08, f"{v:.1f}", ha="center", fontsize=7.5)
-    ax.set_xticks(x, d.regiao)
-    ax.grid(axis="x", visible=False)
-    ax.set_ylabel("procedimentos por gestação")
-    ax.legend(loc="upper left", ncols=3)
-    ax.set_ylim(0, d[[c for c, _ in cats]].to_numpy().max() * 1.15)
-    ax.set_title("Consulta 5 · procPorGestacao por categoria e região")
-    save(fig, "c5c_proc_por_gestacao.png")
+    series = [("consultas_por_gestacao", "Consultas", ROXO), ("exames_por_gestacao", "Exames e testes", ROSA),
+              ("saude_bucal_por_gestacao", "Saúde bucal", VERDE)]
+    fig, ax = plt.subplots(figsize=(15, 6))
+    fig.subplots_adjust(top=0.8)
+    barras_grupo(ax, nomes, [(n, c, [r[k] for r in d]) for k, n, c in series], dec,
+                 max(r[k] for r in d for k, _, _ in series) * 1.1)
+    titulo(fig, "Procedimentos por gestação")
+    legenda(fig, [(n, c) for _, n, c in series], loc="upper left", bbox_to_anchor=(0.1, 0.92))
+    salvar(fig, "c5c_proc_por_gestacao.png")
 
+
+# ------------------------------------------------------------------ Consulta 6
+def consulta6():
+    (dados,) = consultar("consulta6_desempenho.sql")
+    # 2026 Q2 tem só 12 dias de maio
+    q = [r for r in dados if r["quadrimestre"] and (r["ano"], r["quadrimestre"]) < (2026, 2)]
+    x = list(range(len(q)))
+    y = [r["media_c3"] for r in q]
+    fig, (a, b) = plt.subplots(2, 1, figsize=(14, 8), sharex=True, gridspec_kw=dict(height_ratios=[3, 1]))
+    fig.subplots_adjust(top=0.87, hspace=0.25)
+    a.set_xlim(-0.6, len(q) - 0.4)
+    area(a, x, y, ROXO)
+    a.set_xlim(-0.6, len(q) - 0.4)
+    a.set_ylim(0, 46)
+    a.scatter(x, y, s=150, color=ROXO, edgecolor=FUNDO, linewidth=2.5, zorder=4)
+    for xi, v in zip(x, y):
+        a.text(xi, v + 2.2, dec(v), ha="center", fontweight="bold")
+    a.set_yticks([0, 23, 46])
+    a.grid(axis="y", color=TRILHO, linewidth=1.2)
+    a.set_axisbelow(True)
+    a.set_title("Pontuação média (0 a 46)", pad=8)
+    b.set_ylim(0, max(r["gestacoes"] for r in q) * 1.25)
+    for i, r in enumerate(q):
+        barra(b, i - 0.34, 0, 0.68, r["gestacoes"], VERDE)
+        b.text(i, r["gestacoes"] + b.get_ylim()[1] * 0.04, milhar(r["gestacoes"]), ha="center", fontsize=11, fontweight="bold")
+    b.set_yticks([])
+    b.set_title("Gestantes e puérperas ativas", pad=8)
+    b.set_xticks(x, [f"Q{r['quadrimestre']}\n{r['ano'] if r['quadrimestre'] == 2 or r['ano'] == 2026 else ''}" for r in q])
+    b.tick_params(axis="x", labelcolor=TINTA)
+    titulo(fig, "Desempenho Gestacional por quadrimestre")
+    salvar(fig, "c6_desempenho.png")
+
+
+CONSULTAS = {"1": consulta1, "2": consulta2, "3": consulta3, "4": consulta4, "5": consulta5, "6": consulta6}
 
 if __name__ == "__main__":
-    consulta1()
-    consulta2()
-    consulta3()
-    consulta4()
-    consulta5()
+    for numero in sys.argv[1:] or CONSULTAS:
+        print(f"Consulta {numero}")
+        CONSULTAS[numero]()

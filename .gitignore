@@ -22,6 +22,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+guidance-docs/main_entrega_2.tex
 
 # --- Dados brutos baixados (grandes; o recorte de São Carlos é gerado a partir deles) ---
 data/cnes/raw/
