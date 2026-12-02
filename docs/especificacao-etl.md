@@ -146,7 +146,7 @@ Hierarquias (`≤` = "pertence a"):
 
 | Dimensão | Hierarquia(s) | Descritivos |
 |---|---|---|
-| Data | `dia` ≤ `mes` ≤ `bimestre` ≤ `quadrimestre` ≤ `ano` | `diaSemana` |
+| Data | `dia` ≤ `mes` ≤ `bimestre` ≤ `quadrimestre` ≤ `ano`; `dia` ≤ `mes` ≤ `trimestre` ≤ `semestre` ≤ `ano` | `diaSemana`, `dataCompleta` |
 | Escolaridade | `escolaridade` ≤ `nivelEnsino` ≤ `educacao` | `modalidade` |
 | Localidade Residencial | `bairro` ≤ `regiao` ≤ `cidade` ≤ `estado` ≤ `pais` | `cep` |
 | Unidade | `bairroUnidade` ≤ `regiaoUnidade` ≤ `cidadeUnidade` ≤ `estadoUnidade` ≤ `paisUnidade`; `tipoUnidade` ≤ `nivelAtencao` | `codigoCNES`, `nome`, `cepUnidade`, `ruaUnidade`, `numeroUnidade` |
@@ -159,7 +159,10 @@ Hierarquias (`≤` = "pertence a"):
 | Atributo | Fonte | Regra |
 |---|---|---|
 | `dataKey` | DW | `row_number()` pela data |
-| `dia`, `mes`, `ano` | gerada | Partes da data |
+| `dia` | gerada | Data do calendário (tipo DATE) |
+| `dataCompleta` | gerada | Data para exibição no formato DD/MM/AAAA |
+| `mes`, `ano` | gerada | Mês e ano de `dia` |
+| `trimestre`, `semestre` | gerada | Trimestre civil (1 a 4) e semestre civil (1 a 2) |
 | `bimestre`, `quadrimestre` | gerada | `ceil(mes / 2)`, `ceil(mes / 4)` |
 | `diaSemana` | gerada | Nome do dia em português (domingo a sábado) |
 

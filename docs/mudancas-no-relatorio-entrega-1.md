@@ -120,4 +120,6 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 
 ## O que não muda
 
-Os grãos, as duas tabelas de fatos, a dimensão Data, as dimensões degeneradas e as operações OLAP das consultas da seção 3. Localidade Residencial e Unidade mantêm os atributos da Entrega 1 e ganham os do item 5; mudam também as regras dos itens 21 e 23 a 27. A referência [2] já aponta para a versão vigente da Nota C3 (SEI 0054619475), a mesma que a prefeitura passou.
+A dimensão Data ganhou trimestre, semestre e data completa no formato DD/MM/AAAA.
+
+Os grãos, as duas tabelas de fatos, as dimensões degeneradas e as operações OLAP das consultas da seção 3. Localidade Residencial e Unidade mantêm os atributos da Entrega 1 e ganham os do item 5; mudam também as regras dos itens 21 e 23 a 27. A referência [2] já aponta para a versão vigente da Nota C3 (SEI 0054619475), a mesma que a prefeitura passou.

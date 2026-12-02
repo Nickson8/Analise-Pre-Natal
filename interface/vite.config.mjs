@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const project = fileURLToPath(new URL("../", import.meta.url));
 const queries = new Map(
-  ["localidade", "evolucao", "idade", "planejamento", "praticas"].map((id) => [
+  ["localidade", "evolucao", "idade", "planejamento", "praticas", "desempenho"].map((id) => [
     id,
     readFileSync(new URL("./sql/" + id + ".sql", import.meta.url), "utf8"),
   ]),

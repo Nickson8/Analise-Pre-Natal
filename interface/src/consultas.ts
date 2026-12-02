@@ -29,4 +29,10 @@ export const consultas = [
     "Como o volume de procedimentos por gestação se relaciona ao cumprimento das práticas?",
     "Procedimentos por gestação",
   ],
+  [
+    "desempenho",
+    "Desempenho Gestacional parcial",
+    "Qual foi a pontuação média (0 a 46 pontos) das residentes em São Carlos e quantas gestações entraram no cálculo em cada quadrimestre de referência?",
+    "Pontuação média",
+  ],
 ];

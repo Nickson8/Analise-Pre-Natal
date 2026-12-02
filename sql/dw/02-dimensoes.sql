@@ -1,13 +1,16 @@
 -- Dimensões (especificação do ETL, seção 5). O membro "Não informado" tem chave 0,
 -- exceto em Data, Características da Gestação e Tipo de Procedimento.
 
--- 5.1 Data. Hierarquia: dia ≤ mes ≤ bimestre ≤ quadrimestre ≤ ano; diaSemana descritivo.
+-- 5.1 Data. Hierarquias: dia ≤ mes ≤ trimestre ≤ semestre ≤ ano e dia ≤ mes ≤ bimestre ≤ quadrimestre ≤ ano; diaSemana descritivo.
 CREATE TABLE dw.dim_data (
     dataKey      integer  PRIMARY KEY,
     dia          date     NOT NULL UNIQUE,
+    dataCompleta text     NOT NULL,
     mes          smallint NOT NULL CHECK (mes BETWEEN 1 AND 12),
     bimestre     smallint NOT NULL CHECK (bimestre BETWEEN 1 AND 6),
+    trimestre    smallint NOT NULL CHECK (trimestre BETWEEN 1 AND 4),
     quadrimestre smallint NOT NULL CHECK (quadrimestre BETWEEN 1 AND 3),
+    semestre     smallint NOT NULL CHECK (semestre BETWEEN 1 AND 2),
     ano          smallint NOT NULL,
     diaSemana    text     NOT NULL
 );

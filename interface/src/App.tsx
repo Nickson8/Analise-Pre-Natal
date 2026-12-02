@@ -135,7 +135,9 @@ export default function App() {
       .filter((v) => typeof v === "string")
       .join(" · ");
   const chart = filteredRows.filter((r) => typeof r[measure] === "number");
-  const max = Math.max(1, ...chart.map((r) => Number(r[measure])));
+  const max = id === "desempenho" && measure === "Pontuação média"
+    ? 46
+    : Math.max(1, ...chart.map((r) => Number(r[measure])));
   const display = tab === "Gráfico" ? chart : table;
   const last = Math.max(0, Math.ceil(display.length / 15) - 1),
     current = Math.min(page, last);
