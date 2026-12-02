@@ -78,13 +78,20 @@ export default defineConfig(({ mode }) => {
         send(200, { rows: result.rows });
       } catch (e) {
         console.error("Consulta ao DW:", e.code);
+        const { host, port, database } = pool.options;
+        const destino = `${host}:${port}`;
+        const mensagens = {
+          ECONNREFUSED: `O PostgreSQL recusou a conexão em ${destino}. Verifique se o serviço do DW está em execução e se PG_HOST e PG_PORT apontam para ele.`,
+          ENOTFOUND: `O endereço ${host} não foi encontrado. Confira PG_HOST no .env da raiz do projeto.`,
+          "3D000": `O PostgreSQL respondeu em ${destino}, mas o banco "${database}" não existe nessa instância. Confira DW_DB.`,
+          "28P01": "O PostgreSQL recusou as credenciais. Confira PG_USER e PG_PASSWORD no .env da raiz do projeto.",
+          "28000": "O PostgreSQL recusou o acesso deste usuário. Verifique a conta e a política de acesso do servidor.",
+          "42501": "O usuário conectado precisa de permissão de leitura nas tabelas do DW.",
+          "42P01": `As tabelas esperadas não foram encontradas no banco "${database}". Confira a carga do DW.`,
+          "57014": "A consulta excedeu o tempo disponível. Reduza o período e tente novamente.",
+        };
         send(503, {
-          error:
-            e.code === "42P01"
-              ? "As tabelas do DW ainda não estão carregadas."
-              : e.code === "57014"
-                ? "A consulta demorou demais. Reduza o período e tente novamente."
-                : "Não foi possível consultar o DW. Verifique se o PostgreSQL está disponível e se a conexão está configurada.",
+          error: mensagens[e.code] || "O DW não retornou o resultado. Consulte o erro no terminal da interface.",
         });
       }
     });

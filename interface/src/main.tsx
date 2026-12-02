@@ -312,7 +312,7 @@ function App() {
             <pre>{sql["../sql/" + id + ".sql"]}</pre>
           ) : offline || error ? (
             <div role="alert" className="empty">
-              <strong>Conexão com o banco indisponível</strong>
+              <strong>Não foi possível carregar os dados</strong>
               <p>{offline || error}</p>
               <button onClick={() => refresh(retry + 1)}>
                 Tentar novamente
