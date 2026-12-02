@@ -12,7 +12,7 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
 
 ## Mudanças no modelo (estrutura)
 
-### 1. Atributo `desfecho` na Dimensão Características da Gestação — Pendente
+### 1. Atributo `desfecho` na Dimensão Características da Gestação
 
 - **Decisão:** aprovado em 2026-11-08 (ADR 0003).
 - **Por quê:** a Gestação com aborto fica no DW, mas as análises padrão a excluem, como na Nota C3 ([ADR 0003](adr/0003-regras-das-boas-praticas-e-desvios-da-nota-c3.md)). Hoje o modelo não tem nenhum atributo que permita esse filtro. Cerca de 5% das Gestações têm código de aborto ([medição](profiling/gestacoes-com-aborto.md)), e elas quase sempre zeram em B, H e K.
@@ -22,7 +22,7 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
   - **Figuras 1 e 3 e lista de atributos da seção 2.1:** incluir `desfecho`.
   - **1.5 (mediaC3, propA a propK):** dizer que, por padrão, essas medidas são calculadas só com as Gestações "Parto" e "Não informado", excluindo as com aborto e as em curso.
 
-### 2. Povoamento da Dimensão Tipo de Procedimento — Pendente
+### 2. Povoamento da Dimensão Tipo de Procedimento
 
 - **Por quê:** o relatório trata todo Procedimento como um código do cadastro de procedimentos (SIGTAP). Pelas regras decididas, isso só vale para os testes e exames:
   - **Consulta de pré-natal** é um atendimento individual com CIAP/CID de gestação. Não tem código SIGTAP próprio.
@@ -34,7 +34,7 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
   - **Exames (decidido no [profiling de exames](profiling/exames.md)):** 21 membros, um por SIGTAP da lista da Nota sem o anti-HTLV. Os códigos AB (ABEX018/019, ABPG023 a 026) apontam para o membro do SIGTAP equivalente. `boaPratica` = "G e H" para sífilis e HIV, "G" para as hepatites. A `categoria` muda (item 20).
   - Forma final (decidida na [especificação do ETL](especificacao-etl.md), seção 5.6): 23 membros. Consulta de pré-natal e Atividade em saúde bucal têm `codigo` e `agravo` "Não se aplica", `categoria` "Consulta de pré-natal" e "Saúde bucal", `boaPratica` "A e B" e "K".
 
-### 3. Dimensão Escolaridade: `escolaridade` ≤ `nivelEnsino`, `modalidade`, sem `concluido` — Pendente
+### 3. Dimensão Escolaridade: `escolaridade` ≤ `nivelEnsino`, `modalidade`, sem `concluido`
 
 - **Decisão:** aprovado em 2026-11-15 ([ADR 0006](adr/0006-dimensao-escolaridade-a-partir-da-lista-do-e-sus.md)).
 - **Por quê:** o E-SUS não tem nível, modalidade e conclusão separados. Ele guarda um código só, de uma lista de 15 valores ("Ensino Fundamental 5ª a 8ª séries", "Ensino Médio EJA (Supletivo)"…). A conclusão só é conhecida no Ensino Fundamental ([profiling](profiling/gestante.md)).
@@ -43,7 +43,7 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
   - **1.7:** `escolaridade` copiado do cadastro do cidadão; `nivelEnsino` e `modalidade` derivados por tabela de-para (em `docs/profiling/gestante.md`); Creche, Pré-escola e Classe Alfabetizada → "Não informado". Tirar a linha de `concluido`.
   - **Figuras e lista de atributos da seção 2.1:** trocar `concluido` por `escolaridade`.
 
-### 4. Fato `qtdProcedimentos` = 1 em FatoProcedimento — Pendente
+### 4. Fato `qtdProcedimentos` = 1 em FatoProcedimento
 
 - **Decisão:** correção do monitor na Entrega 1, 2026-11-27 ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)).
 - **Por quê:** o monitor pediu que a tabela de fatos sem fato tenha um atributo criado como medida numérica aditiva que vale sempre 1, para que as consultas usem SOMA em vez de COUNT.
@@ -54,7 +54,7 @@ Status: **Pendente** = já decidido, falta reescrever o relatório. **Proposta**
   - **2.2:** incluir `qtdProcedimentos` na Figura 2 e trocar a legenda ("uma tabela de fatos sem fato, com o fato contador qtdProcedimentos"). Tabela 11: `qtdProcedimentos` Aditivo, **SOMA**; `procPorGestacao` Não aditivo, SOMA de `qtdProcedimentos` ÷ SOMA de `acompanhamento`.
   - **2.3:** incluir `qtdProcedimentos` em FatoProcedimento na Figura 3.
 
-### 5. Hierarquias completadas nas dimensões — Pendente
+### 5. Hierarquias completadas nas dimensões
 
 - **Decisão:** correção do monitor na Entrega 1, 2026-11-27 ([ADR 0011](adr/0011-correcoes-do-monitor-na-entrega-1.md)).
 - **Por quê:** o monitor pediu hierarquias com mais níveis (exemplo: cidade, estado e país em Localidade) e o mesmo nas outras dimensões que podem ser enriquecidas.
