@@ -29,3 +29,7 @@ data/cnes/raw/
 # --- Dumps do Staging (circulam pelo Drive privado, nunca pelo git; ADR 0009) ---
 dumps/
 *.dump
+
+# --- Interface ---
+interface/dist/
+interface/node_modules/

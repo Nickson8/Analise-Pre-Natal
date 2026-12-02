@@ -1,0 +1,103 @@
+import { defineConfig, loadEnv } from "vite";
+import pg from "pg";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const project = fileURLToPath(new URL("../", import.meta.url));
+const queries = new Map(
+  ["localidade", "evolucao", "idade", "planejamento", "praticas"].map((id) => [
+    id,
+    readFileSync(new URL("./sql/" + id + ".sql", import.meta.url), "utf8"),
+  ]),
+);
+const periods = ["mes", "bimestre", "quadrimestre", "ano"];
+const local = { host: "127.0.0.1", port: 6001, strictPort: true };
+
+export default defineConfig(({ mode }) => {
+  const env = {
+    ...loadEnv(mode, project, "PG_"),
+    ...loadEnv(mode, project, "DW_"),
+    ...process.env,
+  };
+  const pool = new pg.Pool({
+    host: env.PG_HOST || "127.0.0.1",
+    port: Number(env.PG_PORT || 5433),
+    user: env.PG_USER || "dw_prenatal",
+    password: env.PG_PASSWORD || "dw_prenatal",
+    database: env.DW_DB || "dw",
+    max: 4,
+    connectionTimeoutMillis: 3000,
+    options: "-c default_transaction_read_only=on -c statement_timeout=20000",
+  });
+  pool.on("error", (e) => console.error("Conexão ao DW:", e.code));
+  function install(server) {
+    server.httpServer?.once("close", () => pool.end());
+    server.middlewares.use("/api", async (req, res) => {
+      const send = (status, body) => {
+        res.writeHead(status, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+        });
+        res.end(JSON.stringify(body));
+      };
+      if (req.method !== "GET") return send(405, { error: "Método inválido." });
+      const url = new URL(req.url, "http://localhost");
+      const id = url.pathname.slice(1);
+      try {
+        if (id === "opcoes") {
+          const { rows } = await pool.query(`SELECT
+            (SELECT array_agg(DISTINCT d.ano ORDER BY d.ano) FROM dw.dim_data d JOIN dw.fato_acompanhamento a USING(datakey)) AS anos,
+            (SELECT array_agg(DISTINCT d.ano ORDER BY d.ano) FROM dw.dim_data d JOIN dw.fato_procedimento p USING(datakey)) AS eventos,
+            (SELECT array_agg(DISTINCT regiao ORDER BY regiao) FROM dw.dim_localidade_residencial WHERE cidade='São Carlos') AS regioes`);
+          return send(200, rows[0]);
+        }
+        if (!queries.has(id))
+          return send(404, { error: "Consulta desconhecida." });
+        const p = url.searchParams,
+          start = Number(p.get("inicio")),
+          end = Number(p.get("fim"));
+        const detail = p.get("nivel") ?? "regiao",
+          period = p.get("periodo") ?? "mes",
+          regions = p.getAll("regiao");
+        if (
+          ![start, end].every(
+            (y) => Number.isInteger(y) && y >= 1900 && y <= 2200,
+          ) ||
+          start > end ||
+          !["regiao", "bairro"].includes(detail) ||
+          !periods.includes(period) ||
+          regions.length > 100 ||
+          regions.some((x) => x.length > 120)
+        )
+          return send(400, { error: "Revise os filtros selecionados." });
+        const args = [start, end];
+        if (id === "localidade") args.push(detail);
+        if (id === "evolucao") args.push(period);
+        if (id === "idade") args.push(regions);
+        const result = await pool.query(queries.get(id), args);
+        send(200, { rows: result.rows });
+      } catch (e) {
+        console.error("Consulta ao DW:", e.code);
+        send(503, {
+          error:
+            e.code === "42P01"
+              ? "As tabelas do DW ainda não estão carregadas."
+              : e.code === "57014"
+                ? "A consulta demorou demais. Reduza o período e tente novamente."
+                : "Não foi possível consultar o DW. Verifique se o PostgreSQL está disponível e se a conexão está configurada.",
+        });
+      }
+    });
+  }
+  return {
+    server: local,
+    preview: local,
+    plugins: [
+      {
+        name: "consultas-dw",
+        configureServer: install,
+        configurePreviewServer: install,
+      },
+    ],
+  };
+});

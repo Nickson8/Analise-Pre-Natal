@@ -1,0 +1,290 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  font:
+    15px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #1d3035;
+  background: #f6f8f8;
+}
+button,
+select,
+summary {
+  font: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #479c94;
+  outline-offset: 2px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  min-height: 100vh;
+}
+aside {
+  background: #102f34;
+  color: #f5fbfa;
+  padding: 35px 16px;
+  display: flex;
+  flex-direction: column;
+}
+.sidehead {
+  font-size: 18px;
+  font-weight: 650;
+  padding: 0 12px 25px;
+  border-bottom: 1px solid #345056;
+}
+nav {
+  display: grid;
+  gap: 4px;
+  margin: 22px 0;
+}
+nav button {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  text-align: left;
+  color: #bed0d0;
+  padding: 12px;
+}
+nav button:hover,
+nav button[aria-current] {
+  background: #23474b;
+  color: white;
+}
+nav button[aria-current] {
+  box-shadow: inset 3px 0 #73c9ad;
+}
+.source {
+  margin-top: auto;
+  padding: 24px 12px 0;
+  font-size: 13px;
+  color: #c1cecd;
+}
+main {
+  padding: clamp(24px, 4vw, 64px);
+  max-width: 1530px;
+  width: 100%;
+  margin: 0 auto;
+}
+header {
+  margin-bottom: 26px;
+}
+h1 {
+  margin: 0 0 7px;
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+header p,
+.empty p {
+  color: #526469;
+  margin: 0;
+}
+.filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0 0 24px;
+}
+.filters label,
+.measure {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+select,
+summary,
+footer button,
+.empty button {
+  color: #213c40;
+  background: white;
+  border: 1px solid #bfcfce;
+  border-radius: 5px;
+  padding: 7px 10px;
+  min-width: 90px;
+}
+.filters details {
+  position: relative;
+}
+.checks {
+  position: absolute;
+  z-index: 1;
+  min-width: 190px;
+  background: white;
+  box-shadow: 0 5px 16px #18383228;
+  max-height: 300px;
+  overflow: auto;
+}
+.checks label {
+  display: flex;
+  padding: 7px;
+}
+.result {
+  background: white;
+  border: 1px solid #d7e1e0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.tools,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+}
+.tools {
+  border-bottom: 1px solid #dce4e3;
+}
+h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.tabs {
+  display: flex;
+  padding: 3px;
+  background: #edf2f1;
+  border-radius: 6px;
+}
+.tabs button {
+  border: 0;
+  background: none;
+  color: #44575a;
+  padding: 5px 12px;
+  border-radius: 4px;
+}
+.tabs button[aria-pressed="true"] {
+  background: white;
+  color: #174d42;
+  box-shadow: 0 1px 3px #143f3522;
+}
+.empty {
+  max-width: 630px;
+  padding: 40px 24px;
+}
+.empty p {
+  margin: 8px 0 18px;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 11px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e4ebea;
+}
+th {
+  font-size: 12px;
+  color: #405754;
+  background: #f4f7f6;
+}
+td {
+  font-size: 14px;
+}
+.num {
+  text-align: right;
+}
+tr:hover td {
+  background: #f4faf8;
+}
+footer {
+  font-size: 13px;
+  color: #546663;
+}
+footer button {
+  min-width: 0;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.measure {
+  max-width: 310px;
+  padding: 18px 20px 4px;
+}
+.bars {
+  padding: 12px 20px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: minmax(100px, 1.5fr) 3fr 60px;
+  gap: 12px;
+  align-items: center;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.bar div {
+  background: #edf3f1;
+  height: 12px;
+  border-radius: 3px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: #277b6b;
+  border-radius: 3px;
+}
+.bar b {
+  text-align: right;
+}
+pre {
+  overflow: auto;
+  padding: 0 20px 18px;
+  font:
+    13px/1.65 Consolas,
+    monospace;
+  color: #234d48;
+}
+@media (max-width: 800px) {
+  .layout {
+    display: block;
+  }
+  aside {
+    padding: 13px 16px;
+  }
+  .sidehead,
+  .source {
+    display: none;
+  }
+  nav {
+    display: flex;
+    margin: 0;
+    overflow: auto;
+  }
+  nav button {
+    flex: none;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  main {
+    padding: 22px 14px;
+  }
+  .tools {
+    padding: 12px;
+  }
+  .tabs button {
+    padding: 5px 8px;
+  }
+  .filters {
+    gap: 9px;
+  }
+}

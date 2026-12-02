@@ -67,6 +67,20 @@ Precisa só de Docker com o Compose. Leva uns 5 minutos, quase tudo no `dw-load`
 
 Para recomeçar do zero, `docker compose down -v` apaga o volume com os dois bancos. Depois é só repetir o passo 3.
 
+## Interface de consultas
+
+A interface em React e TypeScript permite filtrar as cinco consultas analíticas, comparar resultados em tabelas e gráficos e visualizar o [SQL de cada consulta](interface/sql/). Ela usa o DW carregado pelo ETL e lê a configuração de conexão do `.env` da raiz. Por padrão, acessa o banco `dw` em `localhost:5433`.
+
+Com Node.js 18 ou superior, execute a partir da raiz do projeto:
+
+```sh
+cd interface
+npm ci
+npm run dev
+```
+
+Abra [localhost:6001](http://localhost:6001).
+
 ## Comandos
 
 Rodam com `docker compose run --rm app <comando>` ou, fora do Docker, `uv run <comando>` (exige Java 17 ou 21 para o Spark e `pg_restore` 16 para o restore).
