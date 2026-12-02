@@ -30,48 +30,8 @@ summary:focus-visible {
   grid-template-columns: 245px minmax(0, 1fr);
   min-height: 100vh;
 }
-aside {
-  background: #102f34;
-  color: #f5fbfa;
-  padding: 35px 16px;
-  display: flex;
-  flex-direction: column;
-}
-.sidehead {
-  font-size: 18px;
-  font-weight: 650;
-  padding: 0 12px 25px;
-  border-bottom: 1px solid #345056;
-}
-nav {
-  display: grid;
-  gap: 4px;
-  margin: 22px 0;
-}
-nav button {
-  background: none;
-  border: 0;
-  border-radius: 6px;
-  text-align: left;
-  color: #bed0d0;
-  padding: 12px;
-}
-nav button:hover,
-nav button[aria-current] {
-  background: #23474b;
-  color: white;
-}
-nav button[aria-current] {
-  box-shadow: inset 3px 0 #73c9ad;
-}
-.source {
-  margin-top: auto;
-  padding: 24px 12px 0;
-  font-size: 13px;
-  color: #c1cecd;
-}
 main {
-  padding: clamp(24px, 4vw, 64px);
+  padding: 16px clamp(24px, 4vw, 64px);
   max-width: 1530px;
   width: 100%;
   margin: 0 auto;
@@ -149,6 +109,11 @@ footer {
 .tools {
   border-bottom: 1px solid #dce4e3;
 }
+.tools-title {
+  display: flex;
+  flex-direction: row;
+  gap: 5rem
+}
 h2 {
   font-size: 18px;
   margin: 0;
@@ -177,34 +142,6 @@ h2 {
 }
 .empty p {
   margin: 8px 0 18px;
-}
-.scroll {
-  overflow: auto;
-}
-table {
-  border-collapse: collapse;
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-}
-th,
-td {
-  padding: 11px 16px;
-  text-align: left;
-  border-bottom: 1px solid #e4ebea;
-}
-th {
-  font-size: 12px;
-  color: #405754;
-  background: #f4f7f6;
-}
-td {
-  font-size: 14px;
-}
-.num {
-  text-align: right;
-}
-tr:hover td {
-  background: #f4faf8;
 }
 footer {
   font-size: 13px;
@@ -276,7 +213,7 @@ pre {
     font-size: 13px;
   }
   main {
-    padding: 22px 14px;
+    padding: 12px 14px;
   }
   .tools {
     padding: 12px;

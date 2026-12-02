@@ -1,5 +1,6 @@
 SELECT l.regiao AS "Região", CASE WHEN $3 = 'bairro' THEN l.bairro END AS "Bairro",
   sum(a.acompanhamento)::int AS "Gestações",
+  count(*) FILTER (WHERE c.risco = 'Alto risco')::int AS "Gestações de alto risco",
   round(100.0 * count(*) FILTER (WHERE c.risco = 'Alto risco')
     / nullif(count(*) FILTER (WHERE c.risco <> 'Não informado'),0),1)::float AS "Alto risco (%)"
 FROM dw.fato_acompanhamento a

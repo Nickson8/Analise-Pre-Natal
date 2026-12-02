@@ -1,0 +1,24 @@
+
+.search div { 
+  display: flex; 
+  gap: 8px; 
+  max-width: 440px; 
+}
+.search input { 
+  min-width: 0; 
+  flex: 1; 
+  font: inherit; 
+  border: 1px solid #bfcfce; 
+  border-radius: 5px; 
+  padding: 3px 5px; }
+.search button { 
+  font: inherit; 
+  color: #213c40; 
+  background: white; 
+  border: 1px solid #bfcfce; 
+  border-radius: 5px; 
+  padding: 3px 6px; }
+.search input:focus-visible { 
+  outline: 3px solid #479c94; 
+  outline-offset: 2px; 
+}

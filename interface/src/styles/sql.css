@@ -1,0 +1,13 @@
+.sql-palavra-chave {
+  color: #c02c76;
+  font-weight: 700;
+}
+
+.sql-string {
+  color: #806200;
+  font-weight: 400;
+}
+.sql-funcao {
+  color: #5b2396;
+  font-weight: 400;
+}
