@@ -71,7 +71,7 @@ Para recomeçar do zero, `docker compose down -v` apaga o volume com os dois ban
 
 ## Interface de consultas
 
-A interface em React e TypeScript permite filtrar as cinco consultas analíticas, comparar resultados em tabelas e gráficos e visualizar o [SQL de cada consulta](interface/sql/). Ela usa o DW carregado pelo ETL e lê a configuração de conexão do `.env` da raiz. Por padrão, acessa o banco `dw` em `localhost:5433`.
+A interface em React e TypeScript permite filtrar as cinco consultas analíticas, comparar resultados em tabelas e gráficos e visualizar o SQL de cada consulta. Ela usa o DW carregado pelo ETL e lê a configuração de conexão do `.env` da raiz. Por padrão, acessa o banco `dw` em `localhost:6001`.
 
 Com Node.js 18 ou superior, execute a partir da raiz do projeto:
 
