@@ -2,7 +2,9 @@
 
 Data Warehouse sobre a qualidade do pré-natal das gestantes atendidas pelo SUS em São Carlos (SP), a partir do E-SUS APS, do CNES e da Região Cidadã.
 
-O DW mede o indicador C3 do cofinanciamento federal da APS ("Cuidado na gestação e puerpério"). Cada Gestação recebe as boas práticas da Nota Metodológica: 1ª consulta até 12 semanas (A), 7 ou mais consultas (B), exames de sífilis, HIV e hepatites B e C no 1º trimestre (G), sífilis e HIV no 3º trimestre (H) e atendimento de saúde bucal (K), e a pontuação C3 que sai delas. Os fatos são dois: FatoAcompanhamento (uma linha por Gestação) e FatoProcedimento (uma linha por consulta, atividade bucal ou exame). O vocabulário está no [`GLOSSARY.md`](GLOSSARY.md).
+O DW mede o indicador C3 do cofinanciamento federal da APS ("Cuidado na gestação e puerpério"). Cada Gestação recebe as boas práticas da Nota Metodológica: 1ª consulta até 12 semanas (A), 7 ou mais consultas (B), exames de sífilis, HIV e hepatites B e C no 1º trimestre (G), sífilis e HIV no 3º trimestre (H) e atendimento de saúde bucal (K), e a pontuação C3 que sai delas. Os fatos são dois: FatoAcompanhamento (uma linha por Gestação) e FatoProcedimento (uma linha por consulta, atividade bucal ou exame).
+
+O código SQL das consultas elaboradas pelo grupo está em `sql/consultas/`, o esquema do DW está em `sql/dw/` e os scripts para população do DW está em `src/dw_prenatal/etl/`
 
 ## Stack e estrutura
 
