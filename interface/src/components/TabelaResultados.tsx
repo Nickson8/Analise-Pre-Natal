@@ -1,8 +1,8 @@
 import type { Row } from "../App";
 import "../styles/tabela.css";
 
-type Props = { table: Row[]; columns: string[]; current: number; formatar: (value: Row[string]) => string };
-export function TabelaResultados({ table, columns, current, formatar }: Props) {
+type Props = { detalhar?: (regiao: string) => void; table: Row[]; columns: string[]; current: number; formatar: (value: Row[string]) => string };
+export function TabelaResultados({ table, columns, current, formatar, detalhar }: Props) {
   return (
                 <div className="scroll">
                   <table>
@@ -25,7 +25,7 @@ export function TabelaResultados({ table, columns, current, formatar }: Props) {
                                   typeof r[k] === "number" ? "num" : ""
                                 }
                               >
-                                {formatar(r[k])}
+                                {k === "Região" && detalhar ? <button title="Ver bairros desta região" onClick={() => detalhar(String(r[k]))}>{formatar(r[k])} ›</button> : formatar(r[k])}
                               </td>
                             ))}
                           </tr>

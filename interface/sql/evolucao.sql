@@ -15,5 +15,6 @@ SELECT to_char(CASE $3::text
   coalesce(sum(qtdprocedimentos) FILTER (WHERE categoria = 'Teste rápido'),0)::int AS "Testes rápidos",
   coalesce(sum(qtdprocedimentos) FILTER (WHERE categoria = 'Exame laboratorial'),0)::int AS "Exames laboratoriais",
   coalesce(sum(qtdprocedimentos) FILTER (WHERE categoria = 'Saúde bucal'),0)::int AS "Saúde bucal",
+  sum(qtdprocedimentos)::int AS "Total de procedimentos",
   count(DISTINCT idgestacao) FILTER (WHERE dia = primeira AND categoria = 'Consulta de pré-natal')::int AS "Primeiras consultas"
-FROM eventos WHERE extract(year FROM dia) BETWEEN $1 AND $2 GROUP BY 1 ORDER BY 1
+FROM eventos WHERE extract(year FROM dia) >= 2022 AND extract(year FROM dia) BETWEEN $1 AND $2 GROUP BY 1 ORDER BY 1

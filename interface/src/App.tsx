@@ -1,3 +1,5 @@
+import { Graficos } from "./components/Graficos";
+import consulta6 from "../../sql/consultas/consulta6_desempenho.sql?raw";
 import { useEffect, useMemo, useState } from "react";
 import "./styles/global.css";
 import { consultas } from "./consultas";
@@ -51,44 +53,46 @@ function pivot(rows: Row[], axis: string): Row[] {
 export default function App() {
   const [index, select] = useState(0),
     [retry, refresh] = useState(0);
-  const [id, title, question, defaultMetric] = consultas[index];
+  const [id, title, question] = consultas[index];
   const [options, setOptions] = useState<Options | null>(null),
     [offline, setOffline] = useState("");
   const [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
     [level, setLevel] = useState("regiao"),
     [period, setPeriod] = useState("mes");
+  const [regiaoDetalhe, setRegiaoDetalhe] = useState("");
   const [regions, setRegions] = useState<string[]>([]),
     [axis, setAxis] = useState("Faixa etária");
   const [rows, setRows] = useState<Row[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [tab, setTab] = useState("Tabela"),
-    [metric, setMetric] = useState(""),
     [page, setPage] = useState(0);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const years = (id === "evolucao" ? options?.eventos : options?.anos) ?? [];
+  const quadrimestral = id === "desempenho";
+  const rotulo = (v: number) => quadrimestral ? `${Math.floor(v / 10)} · Quadrimestre ${v % 10}` : String(v);
+  const years = (id === "evolucao" ? options?.eventos : options?.anos)?.filter(y => quadrimestral || y >= 2022) ?? [];
   const s = start || String(years[0] ?? ""),
-    e = end || String(years.at(-1) ?? "");
+    e = end || String(["localidade", "idade", "planejamento"].includes(id) && years.includes(2025) ? 2025 : years.at(-1) ?? "");
   useEffect(() => {
     const controller = new AbortController();
     setOffline("");
     setOptions(null);
-    api<Options>("opcoes", controller.signal)
+    api<Options>(quadrimestral ? "periodos-desempenho" : "opcoes", controller.signal)
       .then(setOptions)
       .catch((err) => {
         if (!controller.signal.aborted) setOffline(err.message);
       });
     return () => controller.abort();
-  }, [retry]);
+  }, [retry, quadrimestral]);
   useEffect(() => {
     const controller = new AbortController();
     setRows([]);
     setPage(0);
     setError("");
     setBusy(false);
-    if (!options || !s || !e) return;
+    if (!options || !s || !e || (id === "localidade" && level === "bairro" && !regiaoDetalhe)) return;
     setBusy(true);
     const params = new URLSearchParams({
       inicio: s,
@@ -96,6 +100,7 @@ export default function App() {
       nivel: level,
       periodo: period,
     });
+    if (id === "localidade" && regiaoDetalhe) params.set("regiaoDetalhe", regiaoDetalhe);
     regions.forEach((x) => params.append("regiao", x));
     api<{ rows: Row[] }>(id + "?" + params, controller.signal)
       .then((data) => {
@@ -108,7 +113,14 @@ export default function App() {
         if (!controller.signal.aborted) setBusy(false);
       });
     return () => controller.abort();
-  }, [options, id, s, e, level, period, regions]);
+  }, [options, id, s, e, level, period, regions, regiaoDetalhe]);
+  const detalhar = id === "localidade" && level === "regiao" ? (regiao: string) => {
+    setRegiaoDetalhe(regiao);
+    setLevel("bairro");
+    setSearchInput("");
+    setSearch("");
+    setPage(0);
+  } : undefined;
   const filteredRows = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("pt-BR");
     return term ? rows.filter((row) => Object.values(row).some(
@@ -120,34 +132,18 @@ export default function App() {
     [filteredRows, id, axis],
   );
   const columns = Object.keys(table[0] ?? {}).filter(
-    (k) => !(id === "localidade" && level === "regiao" && k === "Bairro"),
+    (k) => !(id === "localidade" && level === "regiao" && k === "Bairro") && !(id === "localidade" && level !== "ano" && k === "Ano") && !(level === "ano" && k === "Bairro"),
   );
-  const numbers = Object.keys(rows[0] ?? {}).filter((k) =>
-    rows.some((r) => typeof r[k] === "number"),
-  );
-  const measure = numbers.includes(metric)
-    ? metric
-    : numbers.includes(defaultMetric)
-      ? defaultMetric
-      : numbers[0];
-  const labels = (r: Row) =>
-    Object.values(r)
-      .filter((v) => typeof v === "string")
-      .join(" · ");
-  const chart = filteredRows.filter((r) => typeof r[measure] === "number");
-  const max = id === "desempenho" && measure === "Pontuação média"
-    ? 46
-    : Math.max(1, ...chart.map((r) => Number(r[measure])));
-  const display = tab === "Gráfico" ? chart : table;
+  const display = table;
   const last = Math.max(0, Math.ceil(display.length / 15) - 1),
     current = Math.min(page, last);
   const change = (i: number) => {
     select(i);
+    setRegiaoDetalhe("");
     setStart("");
     setEnd("");
     setPage(0);
     setRows([]);
-    setMetric("");
     setSearchInput("");
     setSearch("");
   };
@@ -161,7 +157,7 @@ export default function App() {
         </header>
         <section className="filters" aria-label="Filtros">
           <label>
-            Ano inicial
+            {quadrimestral ? "Quadrimestre inicial" : "Ano inicial"}
             <select
               value={s}
               disabled={!years.length}
@@ -172,12 +168,12 @@ export default function App() {
             >
               {!years.length && <option>—</option>}
               {years.map((y) => (
-                <option key={y}>{y}</option>
+                <option key={y} value={y}>{rotulo(y)}</option>
               ))}
             </select>
           </label>
           <label>
-            Ano final
+            {quadrimestral ? "Quadrimestre final" : "Ano final"}
             <select
               value={e}
               disabled={!years.length}
@@ -187,19 +183,29 @@ export default function App() {
               {years
                 .filter((y) => y >= +s)
                 .map((y) => (
-                  <option key={y}>{y}</option>
+                  <option key={y} value={y}>{rotulo(y)}</option>
                 ))}
             </select>
           </label>
           {id === "localidade" && (
             <label>
               Detalhar por
-              <select value={level} onChange={(e) => setLevel(e.target.value)}>
+              <select value={level} onChange={(e) => { setRegiaoDetalhe(""); setLevel(e.target.value); }}>
                 <option value="regiao">Região</option>
-                <option value="bairro">Região e bairro</option>
+                <option value="ano">Região e ano</option>
+                <option value="bairro">Bairros de uma região</option>
               </select>
             </label>
           )}
+          {id === "localidade" && level === "bairro" && <>
+            <label>Região de residência
+              <select value={regiaoDetalhe} onChange={e => { setRegiaoDetalhe(e.target.value); setSearch(""); setSearchInput(""); }}>
+                <option value="">Selecione uma região</option>
+                {options?.regioes?.map(regiao => <option key={regiao}>{regiao}</option>)}
+              </select>
+            </label>
+            <button onClick={() => { setRegiaoDetalhe(""); setLevel("regiao"); setSearch(""); setSearchInput(""); }}>Voltar às regiões</button>
+          </>}
           {id === "evolucao" && (
             <label>
               Período
@@ -222,7 +228,7 @@ export default function App() {
           )}
           {id === "idade" && (
             <details>
-              <summary>Regiões · {regions.length || "Todas"}</summary>
+              <summary>Regiões · {regions.length || "3 de menor pontuação"}</summary>
               <div className="checks">
                 {options?.regioes?.map((x) => (
                   <label key={x}>
@@ -284,7 +290,7 @@ export default function App() {
             </div>
           </div>
           {tab === "SQL" ? (
-            <SqlDestacado consulta={sql["../sql/" + id + ".sql"]} />
+            <SqlDestacado consulta={sql["../sql/" + id + ".sql"].replace("-- SQL_CONSULTA_6", () => consulta6.trim().replace(/;$/, ""))} />
           ) : offline || error ? (
             <div role="alert" className="empty">
               <strong>Não foi possível carregar os dados</strong>
@@ -297,53 +303,23 @@ export default function App() {
             <p role="status" className="empty">
               Consultando o banco…
             </p>
+          ) : id === "localidade" && level === "bairro" && !regiaoDetalhe ? (
+            <p className="empty">Selecione uma região para ver seus bairros.</p>
           ) : !rows.length ? (
             <p className="empty">Nenhum registro para este recorte.</p>
           ) : (
             <>
               {tab === "Tabela" ? (
-                <TabelaResultados table={table} columns={columns} current={current} formatar={show} />
+                <TabelaResultados table={table} columns={columns} current={current} formatar={show} detalhar={detalhar} />
               ) : (
-                <>
-                  <label className="measure">
-                    Medida
-                    <select
-                      value={measure}
-                      onChange={(ev) => {
-                        setMetric(ev.target.value);
-                        setPage(0);
-                      }}
-                    >
-                      {numbers.map((n) => (
-                        <option key={n}>{n}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className="bars">
-                    {chart
-                      .slice(current * 15, current * 15 + 15)
-                      .map((r, i) => (
-                        <div className="bar" key={i}>
-                          <span>{labels(r)}</span>
-                          <div>
-                            <i
-                              style={{
-                                width: (100 * Number(r[measure])) / max + "%",
-                              }}
-                            />
-                          </div>
-                          <b>{show(r[measure])}</b>
-                        </div>
-                      ))}
-                  </div>
-                </>
+                <Graficos id={id} rows={filteredRows} table={table} axis={axis} level={level} periodo={period} detalhar={detalhar} />
               )}
               <footer>
                 <span>
                   {display.length}{" "}
                   {display.length === 1 ? "registro" : "registros"}
                 </span>
-                {last > 0 && (
+                {tab === "Tabela" && last > 0 && (
                   <div>
                     <button
                       disabled={!current}

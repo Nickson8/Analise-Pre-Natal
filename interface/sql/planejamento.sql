@@ -6,5 +6,5 @@ JOIN dw.dim_caracteristicas_gestacao c USING (caracterkey)
 JOIN dw.dim_localidade_residencial l USING (lugarkey)
 JOIN dw.dim_faixa_etaria f USING (faixakey)
 JOIN dw.dim_escolaridade e USING (esckey)
-WHERE d.ano BETWEEN $1 AND $2 AND c.planejamento IN ('Sim','Não') AND l.cidade='São Carlos'
+WHERE d.ano BETWEEN $1 AND $2 AND c.planejamento IN ('Sim','Não') AND c.desfecho IN ('Parto','Não informado') AND l.regiao LIKE 'Região %' AND f.faixaetaria <> 'Não informado'
 GROUP BY 1,2,3 ORDER BY 1,2,3

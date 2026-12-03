@@ -10,6 +10,10 @@ const queries = new Map(
     readFileSync(new URL("./sql/" + id + ".sql", import.meta.url), "utf8"),
   ]),
 );
+const consulta6 = readFileSync(new URL("../sql/consultas/consulta6_desempenho.sql", import.meta.url), "utf8").trim().replace(/;$/, "");
+queries.set("desempenho", queries.get("desempenho").replace("-- SQL_CONSULTA_6", () => consulta6));
+// A base usada no projeto tem corte em 12/05/2026.
+const anoCorte = 2026;
 const periods = ["mes", "bimestre", "quadrimestre", "ano"];
 const local = { host: "127.0.0.1", port: 6001, strictPort: true };
 
@@ -44,11 +48,15 @@ export default defineConfig(({ mode }) => {
       const url = new URL(req.url, "http://localhost");
       const id = url.pathname.slice(1);
       try {
+        if (id === "periodos-desempenho") {
+          const { rows } = await pool.query(`SELECT ano * 10 + quadrimestre AS periodo FROM (${consulta6}) q WHERE quadrimestre IS NOT NULL ORDER BY periodo`);
+          return send(200, { anos: rows.map(r => r.periodo) });
+        }
         if (id === "opcoes") {
           const { rows } = await pool.query(`SELECT
-            (SELECT array_agg(DISTINCT d.ano ORDER BY d.ano) FROM dw.dim_data d JOIN dw.fato_acompanhamento a USING(datakey)) AS anos,
-            (SELECT array_agg(DISTINCT d.ano ORDER BY d.ano) FROM dw.dim_data d JOIN dw.fato_procedimento p USING(datakey)) AS eventos,
-            (SELECT array_agg(DISTINCT regiao ORDER BY regiao) FROM dw.dim_localidade_residencial WHERE cidade='São Carlos') AS regioes`);
+            (SELECT array_agg(DISTINCT d.ano ORDER BY d.ano) FROM dw.dim_data d JOIN dw.fato_acompanhamento a USING(datakey) WHERE d.ano <= $1) AS anos,
+            (SELECT array_agg(DISTINCT d.ano ORDER BY d.ano) FROM dw.dim_data d JOIN dw.fato_procedimento p USING(datakey) WHERE d.ano <= $1) AS eventos,
+            (SELECT array_agg(DISTINCT regiao ORDER BY regiao) FROM dw.dim_localidade_residencial WHERE cidade='São Carlos') AS regioes`, [anoCorte]);
           return send(200, rows[0]);
         }
         if (!queries.has(id))
@@ -61,17 +69,19 @@ export default defineConfig(({ mode }) => {
           regions = p.getAll("regiao");
         if (
           ![start, end].every(
-            (y) => Number.isInteger(y) && y >= 1900 && y <= 2200,
+            (y) => Number.isInteger(y) && (id === "desempenho"
+              ? y >= 19001 && y <= anoCorte * 10 + 2 && [1, 2, 3].includes(y % 10)
+              : y >= 1900 && y <= anoCorte),
           ) ||
           start > end ||
-          !["regiao", "bairro"].includes(detail) ||
+          !["regiao", "bairro", "ano"].includes(detail) ||
           !periods.includes(period) ||
           regions.length > 100 ||
           regions.some((x) => x.length > 120)
         )
           return send(400, { error: "Revise os filtros selecionados." });
         const args = [start, end];
-        if (id === "localidade") args.push(detail);
+        if (id === "localidade") args.push(detail, detail === "bairro" ? p.get("regiaoDetalhe") : null);
         if (id === "evolucao") args.push(period);
         if (id === "idade") args.push(regions);
         const result = await pool.query(queries.get(id), args);
